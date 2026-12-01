@@ -1,15 +1,19 @@
 <template>
-  <div class="stack">
-    <el-input
-      v-model="payload"
-      type="textarea"
-      :rows="3"
-      placeholder="扫描结果会填到这里，也可以直接粘贴，例如 LUMENGEAR:GEAR:lg-seed-a7m4"
-    />
-    <div class="row-actions">
-      <el-button v-if="!scanning" @click="start">打开摄像头扫描</el-button>
-      <el-button v-else @click="stop">停止扫描</el-button>
-      <el-button type="primary" :disabled="!payload.trim()" @click="$emit('recognize', payload.trim())">识别二维码</el-button>
+  <div class="md-stack">
+    <label class="md-field">
+      <span class="md-field__label">二维码内容</span>
+      <textarea
+        class="md-field__control"
+        rows="3"
+        :value="payload"
+        placeholder="扫描结果会填到这里，也可以直接粘贴，例如 LUMENGEAR:GEAR:lg-seed-a7m4"
+        @input="payload = $event.target.value"
+      />
+    </label>
+    <div class="md-actions">
+      <button v-if="!scanning" class="md-btn md-btn--outlined" type="button" @click="start">打开摄像头扫描</button>
+      <button v-else class="md-btn md-btn--outlined" type="button" @click="stop">停止扫描</button>
+      <button class="md-btn md-btn--filled" type="button" :disabled="!payload.trim()" @click="$emit('recognize', payload.trim())">识别二维码</button>
     </div>
     <p v-if="error" class="muted">{{ error }}</p>
     <div id="qr-reader" />

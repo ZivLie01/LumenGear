@@ -1,26 +1,26 @@
 <template>
   <MainLayout>
-    <div class="page-head">
+    <header class="md-toolbar">
       <div>
         <h1>{{ detail?.requestNo || '借用记录' }}</h1>
         <p v-if="detail">{{ detail.assetCode }} · {{ detail.gearName }}</p>
       </div>
-      <div class="row-actions" v-if="detail">
+      <div v-if="detail" class="md-toolbar__actions">
         <StatusTag :value="detail.status" />
-        <el-button v-if="canCancel" @click="cancel">取消申请</el-button>
-        <el-button v-if="canReview" type="primary" @click="approve">通过</el-button>
-        <el-button v-if="canReview" @click="rejectOpen = true">驳回</el-button>
-        <el-button v-if="canCheckout" type="primary" @click="$router.push({ path: '/checkout', query: { requestId: detail.id } })">去领用</el-button>
-        <el-button v-if="canReturn" type="primary" @click="$router.push({ path: '/return', query: { requestId: detail.id } })">去归还</el-button>
+        <button v-if="canCancel" class="md-btn md-btn--outlined" type="button" @click="cancel">取消申请</button>
+        <button v-if="canReview" class="md-btn md-btn--filled" type="button" @click="approve">通过</button>
+        <button v-if="canReview" class="md-btn md-btn--outlined" type="button" @click="rejectOpen = true">驳回</button>
+        <button v-if="canCheckout" class="md-btn md-btn--filled" type="button" @click="$router.push({ path: '/checkout', query: { requestId: detail.id } })">去领用</button>
+        <button v-if="canReturn" class="md-btn md-btn--filled" type="button" @click="$router.push({ path: '/return', query: { requestId: detail.id } })">去归还</button>
       </div>
-    </div>
-    <div v-if="detail" class="split">
-      <section class="panel stack">
+    </header>
+    <div v-if="detail" class="md-split">
+      <section class="md-pane md-stack">
         <p>借用人：{{ detail.borrowerName }} {{ detail.borrowerPhone || '' }}</p>
         <p>用途：{{ detail.purpose }}</p>
         <p>预计领用 {{ formatDateTime(detail.expectedCheckoutAt) }} · 预计归还 {{ formatDateTime(detail.expectedReturnAt) }}</p>
         <p v-if="detail.rejectReason">驳回原因：{{ detail.rejectReason }}</p>
-        <h3>配件核对</h3>
+        <h2>配件核对</h2>
         <template v-if="detail.checkout">
           <p>领用 {{ formatDateTime(detail.checkout.checkedOutAt) }} · {{ detail.checkout.operatorName }} · 应还 {{ formatDateTime(detail.checkout.dueAt) }}</p>
           <CheckTable :rows="detail.checkout.accessories" />
@@ -31,8 +31,8 @@
         </template>
         <p v-if="!detail.checkout" class="muted">尚未领用。</p>
       </section>
-      <section class="panel">
-        <h3>过程</h3>
+      <section class="md-pane">
+        <h2>过程</h2>
         <ol class="timeline">
           <li>
             <time>{{ formatDateTime(detail.createdAt) }}</time>
@@ -61,13 +61,13 @@
         </ol>
       </section>
     </div>
-    <el-dialog v-model="rejectOpen" title="驳回申请" width="420px">
-      <el-input v-model="reason" type="textarea" :rows="3" placeholder="填写驳回原因" />
-      <template #footer>
-        <el-button @click="rejectOpen = false">取消</el-button>
-        <el-button type="primary" @click="reject">确认驳回</el-button>
+    <MdDialog v-model:open="rejectOpen" title="驳回申请" class="md-dialog--narrow">
+      <MdField v-model="reason" label="驳回原因" multiline :rows="3" placeholder="填写驳回原因" />
+      <template #actions>
+        <button class="md-btn md-btn--text" type="button" @click="rejectOpen = false">取消</button>
+        <button class="md-btn md-btn--filled" type="button" @click="reject">确认驳回</button>
       </template>
-    </el-dialog>
+    </MdDialog>
   </MainLayout>
 </template>
 
@@ -78,6 +78,8 @@ import http from '../api/http'
 import MainLayout from '../layouts/MainLayout.vue'
 import StatusTag from '../components/StatusTag.vue'
 import CheckTable from '../components/CheckTable.vue'
+import MdDialog from '../components/ui/MdDialog.vue'
+import MdField from '../components/ui/MdField.vue'
 import { useAuthStore } from '../stores/auth'
 import { conditionLabel, severityLabel } from '../utils/labels'
 import { formatDateTime } from '../utils/format'

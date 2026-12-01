@@ -1,52 +1,61 @@
 <template>
   <MainLayout>
-    <div class="page-head">
+    <header class="md-toolbar">
       <div>
         <h1>扫码归还</h1>
         <p>再次扫描同一件器材的二维码，核对配件。数量不符或器材损坏时要登记说明。</p>
       </div>
-    </div>
-    <div class="split">
-      <section class="panel stack">
+    </header>
+    <div class="md-split">
+      <section class="md-pane md-stack">
         <QrScanBox v-model="payload" @recognize="preview" />
         <template v-if="previewData">
-          <h3>{{ previewData.requestNo }} · {{ previewData.gear.name }}</h3>
+          <h2>{{ previewData.requestNo }} · {{ previewData.gear.name }}</h2>
           <p>借用人 {{ previewData.borrowerName }} · 当前 {{ previewData.requestStatus === 'OVERDUE' ? '已逾期' : '借出中' }}</p>
           <p>应还 {{ formatDateTime(previewData.dueAt) }}</p>
           <AccessoryCheckList :rows="checks" />
-          <el-form label-position="top">
-            <el-form-item label="器材状况">
-              <el-radio-group v-model="condition">
-                <el-radio value="GOOD">完好</el-radio>
-                <el-radio value="DAMAGED">损坏</el-radio>
-              </el-radio-group>
-            </el-form-item>
-            <template v-if="needDamage">
-              <el-form-item label="损坏程度">
-                <el-radio-group v-model="severity">
-                  <el-radio value="MINOR">轻微</el-radio>
-                  <el-radio value="MAJOR">严重</el-radio>
-                </el-radio-group>
-              </el-form-item>
-              <el-form-item label="损坏说明">
-                <el-input v-model="damageDescription" type="textarea" :rows="3" placeholder="例如：机身划痕，存储卡少 1 张" />
-              </el-form-item>
-            </template>
-            <el-input v-model="note" placeholder="备注，可空" />
-          </el-form>
-          <el-button type="primary" :loading="loading" @click="submit">确认归还</el-button>
+          <fieldset class="md-choice">
+            <legend>器材状况</legend>
+            <label><input v-model="condition" type="radio" name="condition" value="GOOD" />完好</label>
+            <label><input v-model="condition" type="radio" name="condition" value="DAMAGED" />损坏</label>
+          </fieldset>
+          <template v-if="needDamage">
+            <fieldset class="md-choice">
+              <legend>损坏程度</legend>
+              <label><input v-model="severity" type="radio" name="severity" value="MINOR" />轻微</label>
+              <label><input v-model="severity" type="radio" name="severity" value="MAJOR" />严重</label>
+            </fieldset>
+            <MdField v-model="damageDescription" label="损坏说明" multiline :rows="3" placeholder="例如：机身划痕，存储卡少 1 张" />
+          </template>
+          <MdField v-model="note" label="备注" placeholder="可空" />
+          <button class="md-btn md-btn--filled" type="button" :disabled="loading" @click="submit">
+            {{ loading ? '正在提交' : '确认归还' }}
+          </button>
         </template>
       </section>
-      <section class="panel">
-        <h3>待归还</h3>
-        <el-table :data="queue" size="small" @row-click="useRequest">
-          <el-table-column prop="requestNo" label="单号" width="140" />
-          <el-table-column prop="borrowerName" label="借用人" width="90" />
-          <el-table-column label="状态" width="90">
-            <template #default="{ row }"><StatusTag :value="row.status" /></template>
-          </el-table-column>
-          <el-table-column prop="gearName" label="器材" />
-        </el-table>
+      <section class="md-pane md-stack">
+        <h2>待归还</h2>
+        <div class="md-table-wrap">
+          <table class="md-table">
+            <thead>
+              <tr>
+                <th scope="col">单号</th>
+                <th scope="col">借用人</th>
+                <th scope="col">状态</th>
+                <th scope="col">器材</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in queue" :key="row.id">
+                <td><button class="md-btn" type="button" @click="useRequest(row)">{{ row.requestNo }}</button></td>
+                <td>{{ row.borrowerName }}</td>
+                <td><StatusTag :value="row.status" /></td>
+                <td>{{ row.gearName }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p v-if="!queue.length" class="muted">没有待归还器材</p>
       </section>
     </div>
   </MainLayout>
@@ -60,6 +69,7 @@ import MainLayout from '../layouts/MainLayout.vue'
 import QrScanBox from '../components/QrScanBox.vue'
 import AccessoryCheckList from '../components/AccessoryCheckList.vue'
 import StatusTag from '../components/StatusTag.vue'
+import MdField from '../components/ui/MdField.vue'
 import { formatDateTime } from '../utils/format'
 
 const route = useRoute()

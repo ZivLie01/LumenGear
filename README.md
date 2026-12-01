@@ -52,6 +52,8 @@ npm run dev
 
 打开 <http://localhost:5173>。前端把 `/api` 代理到 `8080`。
 
+界面按 Material 3 Expressive 的颜色、字号、形状和 8px 间距实现，不再使用 Element Plus。依赖有变化时先执行上面的 `npm install`。
+
 ## 演示账号
 
 | 角色 | 姓名 | 用户名 | 密码 |

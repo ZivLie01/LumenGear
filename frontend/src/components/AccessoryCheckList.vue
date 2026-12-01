@@ -1,23 +1,40 @@
 <template>
-  <el-table :data="rows" size="small">
-    <el-table-column label="类型" width="100">
-      <template #default="{ row }">{{ accessoryTypeLabel[row.accessoryType] || row.accessoryType }}</template>
-    </el-table-column>
-    <el-table-column prop="name" label="配件" />
-    <el-table-column prop="expectedQuantity" label="应有" width="80" />
-    <el-table-column label="实点" width="140">
-      <template #default="{ row }">
-        <el-input-number v-model="row.actualQuantity" :min="0" :max="99" />
-      </template>
-    </el-table-column>
-    <el-table-column label="核对" width="90">
-      <template #default="{ row }">
-        <el-tag :type="row.actualQuantity === row.expectedQuantity ? 'success' : 'danger'" effect="plain">
-          {{ row.actualQuantity === row.expectedQuantity ? '一致' : '不符' }}
-        </el-tag>
-      </template>
-    </el-table-column>
-  </el-table>
+  <div class="md-table-wrap">
+    <table class="md-table">
+      <thead>
+        <tr>
+          <th scope="col">类型</th>
+          <th scope="col">配件</th>
+          <th scope="col">应有</th>
+          <th scope="col">实点</th>
+          <th scope="col">核对</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="row in rows" :key="row.id">
+          <td>{{ accessoryTypeLabel[row.accessoryType] || row.accessoryType }}</td>
+          <td>{{ row.name }}</td>
+          <td>{{ row.expectedQuantity }}</td>
+          <td>
+            <input
+              class="qty"
+              type="number"
+              min="0"
+              max="99"
+              :aria-label="`${row.name}实点数量`"
+              :value="row.actualQuantity"
+              @input="row.actualQuantity = Number($event.target.value)"
+            />
+          </td>
+          <td>
+            <span class="md-chip" :class="row.actualQuantity === row.expectedQuantity ? 'md-chip--good' : 'md-chip--bad'">
+              {{ row.actualQuantity === row.expectedQuantity ? '一致' : '不符' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
   <p v-if="!rows.length" class="muted">该器材档案未登记配件。</p>
 </template>
 

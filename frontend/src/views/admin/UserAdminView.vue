@@ -1,60 +1,54 @@
 <template>
   <MainLayout>
-    <div class="page-head">
+    <header class="md-toolbar">
       <div>
         <h1>用户与权限</h1>
         <p>借用人、器材管理员和管理员使用同一个登录入口。</p>
       </div>
-      <el-button type="primary" @click="openCreate">新建账号</el-button>
-    </div>
-    <section class="panel">
-      <el-table :data="rows">
-        <el-table-column prop="username" label="用户名" width="140" />
-        <el-table-column prop="displayName" label="姓名" width="120" />
-        <el-table-column label="角色" width="120">
-          <template #default="{ row }">{{ roleLabel[row.role] }}</template>
-        </el-table-column>
-        <el-table-column prop="phone" label="电话" width="140" />
-        <el-table-column label="状态" width="90">
-          <template #default="{ row }">{{ row.enabled ? '启用' : '停用' }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="100">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <button class="md-btn md-btn--filled" type="button" @click="openCreate">新建账号</button>
+    </header>
+    <section class="md-pane">
+      <div class="md-table-wrap">
+        <table class="md-table">
+          <thead>
+            <tr>
+              <th scope="col">用户名</th>
+              <th scope="col">姓名</th>
+              <th scope="col">角色</th>
+              <th scope="col">电话</th>
+              <th scope="col">状态</th>
+              <th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in rows" :key="row.id">
+              <td>{{ row.username }}</td>
+              <td>{{ row.displayName }}</td>
+              <td>{{ roleLabel[row.role] }}</td>
+              <td>{{ row.phone }}</td>
+              <td>{{ row.enabled ? '启用' : '停用' }}</td>
+              <td><button class="md-btn" type="button" @click="openEdit(row)">编辑</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
-    <el-dialog v-model="open" :title="editing ? '编辑账号' : '新建账号'" width="460px">
-      <el-form label-position="top">
-        <el-form-item label="用户名">
-          <el-input v-model="form.username" :disabled="editing" />
-        </el-form-item>
-        <el-form-item :label="editing ? '新密码（留空则不修改）' : '密码'">
-          <el-input v-model="form.password" type="password" show-password />
-        </el-form-item>
-        <el-form-item label="姓名">
-          <el-input v-model="form.displayName" />
-        </el-form-item>
-        <el-form-item label="电话">
-          <el-input v-model="form.phone" />
-        </el-form-item>
-        <el-form-item label="角色">
-          <el-select v-model="form.role" style="width: 100%">
-            <el-option label="借用人" value="BORROWER" />
-            <el-option label="器材管理员" value="STAFF" />
-            <el-option label="管理员" value="ADMIN" />
-          </el-select>
-        </el-form-item>
-        <el-form-item v-if="editing" label="状态">
-          <el-switch v-model="form.enabled" active-text="启用" inactive-text="停用" />
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="open = false">取消</el-button>
-        <el-button type="primary" @click="save">保存</el-button>
+    <MdDialog v-model:open="dialogOpen" :title="editing ? '编辑账号' : '新建账号'">
+      <MdField v-model="form.username" label="用户名" :disabled="editing" />
+      <MdField v-model="form.password" :label="editing ? '新密码（留空则不修改）' : '密码'" type="password" />
+      <MdField v-model="form.displayName" label="姓名" />
+      <MdField v-model="form.phone" label="电话" />
+      <MdSelect v-model="form.role" label="角色" :options="roleOptions" />
+      <label v-if="editing" class="md-switch">
+        <input v-model="form.enabled" type="checkbox" />
+        <span class="md-switch__track" aria-hidden="true" />
+        <span>{{ form.enabled ? '启用' : '停用' }}</span>
+      </label>
+      <template #actions>
+        <button class="md-btn" type="button" @click="dialogOpen = false">取消</button>
+        <button class="md-btn md-btn--filled" type="button" @click="save">保存</button>
       </template>
-    </el-dialog>
+    </MdDialog>
   </MainLayout>
 </template>
 
@@ -62,10 +56,19 @@
 import { onMounted, reactive, ref } from 'vue'
 import http from '../../api/http'
 import MainLayout from '../../layouts/MainLayout.vue'
+import MdDialog from '../../components/ui/MdDialog.vue'
+import MdField from '../../components/ui/MdField.vue'
+import MdSelect from '../../components/ui/MdSelect.vue'
 import { roleLabel } from '../../utils/labels'
 
+const roleOptions = [
+  { value: 'BORROWER', label: '借用人' },
+  { value: 'STAFF', label: '器材管理员' },
+  { value: 'ADMIN', label: '管理员' }
+]
+
 const rows = ref([])
-const open = ref(false)
+const dialogOpen = ref(false)
 const editing = ref(false)
 const currentId = ref(null)
 const form = reactive({
@@ -86,7 +89,7 @@ function openCreate() {
   editing.value = false
   currentId.value = null
   Object.assign(form, { username: '', password: '', displayName: '', phone: '', role: 'BORROWER', enabled: true })
-  open.value = true
+  dialogOpen.value = true
 }
 
 function openEdit(row) {
@@ -100,7 +103,7 @@ function openEdit(row) {
     role: row.role,
     enabled: row.enabled
   })
-  open.value = true
+  dialogOpen.value = true
 }
 
 async function save() {
@@ -121,7 +124,7 @@ async function save() {
       role: form.role
     })
   }
-  open.value = false
+  dialogOpen.value = false
   await load()
 }
 

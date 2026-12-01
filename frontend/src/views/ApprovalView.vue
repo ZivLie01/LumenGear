@@ -1,37 +1,51 @@
 <template>
   <MainLayout>
-    <div class="page-head">
+    <header class="md-toolbar">
       <div>
         <h1>待审核</h1>
         <p>通过后器材变为已预约，等待扫码领用。</p>
       </div>
-    </div>
-    <section class="panel">
-      <el-table :data="rows">
-        <el-table-column prop="requestNo" label="单号" width="160" />
-        <el-table-column prop="borrowerName" label="借用人" width="100" />
-        <el-table-column prop="gearName" label="器材" />
-        <el-table-column prop="purpose" label="用途" />
-        <el-table-column label="预计归还" width="160">
-          <template #default="{ row }">{{ formatDateTime(row.expectedReturnAt) }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="180">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="approve(row)">通过</el-button>
-            <el-button link @click="openReject(row)">驳回</el-button>
-            <el-button link @click="$router.push(`/requests/${row.id}`)">详情</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <el-empty v-if="!rows.length" description="没有待审核申请" />
+    </header>
+    <section class="md-pane">
+      <div class="md-table-wrap">
+        <table class="md-table">
+          <thead>
+            <tr>
+              <th scope="col">单号</th>
+              <th scope="col">借用人</th>
+              <th scope="col">器材</th>
+              <th scope="col">用途</th>
+              <th scope="col">预计归还</th>
+              <th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in rows" :key="row.id">
+              <td>{{ row.requestNo }}</td>
+              <td>{{ row.borrowerName }}</td>
+              <td>{{ row.gearName }}</td>
+              <td>{{ row.purpose }}</td>
+              <td>{{ formatDateTime(row.expectedReturnAt) }}</td>
+              <td>
+                <div class="md-actions">
+                  <button class="md-btn" type="button" @click="approve(row)">通过</button>
+                  <button class="md-btn" type="button" @click="openReject(row)">驳回</button>
+                  <button class="md-btn" type="button" @click="$router.push(`/requests/${row.id}`)">详情</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p v-if="!rows.length" class="muted">没有待审核申请</p>
     </section>
-    <el-dialog v-model="rejectOpen" title="驳回申请" width="420px">
-      <el-input v-model="reason" type="textarea" :rows="3" placeholder="填写驳回原因" />
-      <template #footer>
-        <el-button @click="rejectOpen = false">取消</el-button>
-        <el-button type="primary" @click="reject">确认驳回</el-button>
+    <MdDialog v-model:open="rejectOpen" title="驳回申请">
+      <MdField v-model="reason" label="驳回原因" multiline :rows="3" placeholder="填写驳回原因" />
+      <template #actions>
+        <button class="md-btn" type="button" @click="rejectOpen = false">取消</button>
+        <button class="md-btn md-btn--filled" type="button" @click="reject">确认驳回</button>
       </template>
-    </el-dialog>
+    </MdDialog>
   </MainLayout>
 </template>
 
@@ -39,6 +53,8 @@
 import { onMounted, ref } from 'vue'
 import http from '../api/http'
 import MainLayout from '../layouts/MainLayout.vue'
+import MdDialog from '../components/ui/MdDialog.vue'
+import MdField from '../components/ui/MdField.vue'
 import { formatDateTime } from '../utils/format'
 
 const rows = ref([])

@@ -1,10 +1,10 @@
 <template>
-  <el-tag :type="tagType" effect="plain">{{ text }}</el-tag>
+  <span class="md-chip" :class="tone">{{ text }}</span>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { gearStatusLabel, gearTagType, requestStatusLabel, requestTagType } from '../utils/labels'
+import { gearStatusLabel, requestStatusLabel } from '../utils/labels'
 
 const props = defineProps({
   kind: { type: String, default: 'request' },
@@ -16,5 +16,15 @@ const text = computed(() => {
   return map[props.value] || props.value || '—'
 })
 
-const tagType = computed(() => (props.kind === 'gear' ? gearTagType(props.value) : requestTagType(props.value)))
+const tone = computed(() => {
+  const good = ['AVAILABLE', 'APPROVED', 'RETURNED']
+  const bad = ['DAMAGED', 'OVERDUE', 'REJECTED']
+  const warn = ['PENDING', 'RESERVED']
+  const info = ['CHECKED_OUT']
+  if (good.includes(props.value)) return 'md-chip--good'
+  if (bad.includes(props.value)) return 'md-chip--bad'
+  if (warn.includes(props.value)) return 'md-chip--warn'
+  if (info.includes(props.value)) return 'md-chip--info'
+  return ''
+})
 </script>

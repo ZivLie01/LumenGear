@@ -1,95 +1,126 @@
 <template>
   <MainLayout>
-    <div class="page-head">
+    <header class="md-toolbar">
       <div>
         <h1>器材档案</h1>
         <p>维护器材、配件和二维码。编号和二维码生成后保持不变，方便贴在机身上。</p>
       </div>
-      <el-button type="primary" @click="openCreate">新建器材</el-button>
-    </div>
-    <section class="panel">
-      <el-table :data="rows">
-        <el-table-column prop="assetCode" label="编号" width="130" />
-        <el-table-column prop="name" label="名称" />
-        <el-table-column prop="category" label="分类" width="110" />
-        <el-table-column prop="location" label="位置" width="140" />
-        <el-table-column label="配件" width="80">
-          <template #default="{ row }">{{ row.accessories.length }}</template>
-        </el-table-column>
-        <el-table-column label="状态" width="110">
-          <template #default="{ row }"><StatusTag kind="gear" :value="row.status" /></template>
-        </el-table-column>
-        <el-table-column label="操作" width="220">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
-            <el-button link @click="showQr(row)">二维码</el-button>
-            <el-button link @click="$router.push(`/gear/${row.id}`)">详情</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
+      <button class="md-btn md-btn--filled" type="button" @click="openCreate">新建器材</button>
+    </header>
+    <section class="md-pane">
+      <div class="md-table-wrap">
+        <table class="md-table">
+          <thead>
+            <tr>
+              <th scope="col">编号</th>
+              <th scope="col">名称</th>
+              <th scope="col">分类</th>
+              <th scope="col">位置</th>
+              <th scope="col">配件</th>
+              <th scope="col">状态</th>
+              <th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in rows" :key="row.id">
+              <td>{{ row.assetCode }}</td>
+              <td>{{ row.name }}</td>
+              <td>{{ row.category }}</td>
+              <td>{{ row.location }}</td>
+              <td>{{ row.accessories.length }}</td>
+              <td><StatusTag kind="gear" :value="row.status" /></td>
+              <td>
+                <div class="md-actions">
+                  <button class="md-btn" type="button" @click="openEdit(row)">编辑</button>
+                  <button class="md-btn" type="button" @click="showQr(row)">二维码</button>
+                  <button class="md-btn" type="button" @click="$router.push(`/gear/${row.id}`)">详情</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
-    <el-dialog v-model="editOpen" :title="editing ? '编辑器材' : '新建器材'" width="640px">
-      <el-form label-position="top">
-        <el-form-item label="器材编号">
-          <el-input v-model="form.assetCode" :disabled="editing" placeholder="例如 LG-CAM-004" />
-        </el-form-item>
-        <el-form-item label="名称"><el-input v-model="form.name" /></el-form-item>
-        <div class="split">
-          <el-form-item label="分类"><el-input v-model="form.category" /></el-form-item>
-          <el-form-item label="品牌"><el-input v-model="form.brand" /></el-form-item>
-        </div>
-        <div class="split">
-          <el-form-item label="型号"><el-input v-model="form.model" /></el-form-item>
-          <el-form-item label="序列号"><el-input v-model="form.serialNo" /></el-form-item>
-        </div>
-        <el-form-item label="存放位置"><el-input v-model="form.location" /></el-form-item>
-        <el-form-item label="说明"><el-input v-model="form.description" type="textarea" :rows="2" /></el-form-item>
-        <div class="row-actions">
-          <strong>配件</strong>
-          <el-button link type="primary" @click="addAccessory">添加配件</el-button>
-        </div>
-        <div v-for="(item, index) in form.accessories" :key="index" class="row-actions" style="margin-top: 8px">
-          <el-select v-model="item.accessoryType" style="width: 120px">
-            <el-option v-for="(label, key) in accessoryTypeLabel" :key="key" :label="label" :value="key" />
-          </el-select>
-          <el-input v-model="item.name" placeholder="配件名称" />
-          <el-input-number v-model="item.expectedQuantity" :min="1" :max="99" />
-          <el-button link @click="form.accessories.splice(index, 1)">删除</el-button>
-        </div>
-        <el-form-item v-if="editing && canChangeStatus" label="库存状态" style="margin-top: 12px">
-          <el-select v-model="form.status" style="width: 100%">
-            <el-option label="在库" value="AVAILABLE" />
-            <el-option label="损坏待修" value="DAMAGED" />
-            <el-option label="停用" value="RETIRED" />
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <el-button @click="editOpen = false">取消</el-button>
-        <el-button type="primary" @click="save">保存</el-button>
+    <MdDialog v-model:open="editOpen" :title="editing ? '编辑器材' : '新建器材'">
+      <MdField v-model="form.assetCode" label="器材编号" :disabled="editing" placeholder="例如 LG-CAM-004" />
+      <MdField v-model="form.name" label="名称" />
+      <div class="md-split">
+        <MdField v-model="form.category" label="分类" />
+        <MdField v-model="form.brand" label="品牌" />
+      </div>
+      <div class="md-split">
+        <MdField v-model="form.model" label="型号" />
+        <MdField v-model="form.serialNo" label="序列号" />
+      </div>
+      <MdField v-model="form.location" label="存放位置" />
+      <MdField v-model="form.description" label="说明" multiline :rows="2" />
+      <div class="md-actions">
+        <strong>配件</strong>
+        <button class="md-btn" type="button" @click="addAccessory">添加配件</button>
+      </div>
+      <div v-for="(item, index) in form.accessories" :key="index" class="accessory-row">
+        <label class="md-field">
+          <span class="md-field__label">类型</span>
+          <select class="md-field__control" v-model="item.accessoryType">
+            <option v-for="(label, key) in accessoryTypeLabel" :key="key" :value="key">{{ label }}</option>
+          </select>
+        </label>
+        <MdField v-model="item.name" label="配件名称" placeholder="配件名称" />
+        <label class="md-field">
+          <span class="md-field__label">数量</span>
+          <input
+            class="md-field__control qty"
+            type="number"
+            min="1"
+            max="99"
+            :aria-label="`配件${index + 1}数量`"
+            :value="item.expectedQuantity"
+            @input="item.expectedQuantity = Number($event.target.value)"
+          />
+        </label>
+        <button class="md-btn" type="button" @click="form.accessories.splice(index, 1)">删除</button>
+      </div>
+      <MdSelect
+        v-if="editing && canChangeStatus"
+        v-model="form.status"
+        label="库存状态"
+        :options="statusOptions"
+      />
+      <template #actions>
+        <button class="md-btn" type="button" @click="editOpen = false">取消</button>
+        <button class="md-btn md-btn--filled" type="button" @click="save">保存</button>
       </template>
-    </el-dialog>
+    </MdDialog>
 
-    <el-dialog v-model="qrOpen" title="器材二维码" width="420px">
-      <div v-if="qrGear" class="stack">
+    <MdDialog v-model:open="qrOpen" title="器材二维码">
+      <div v-if="qrGear" class="md-stack">
         <div class="qr-box"><img v-if="qrUrl" :src="qrUrl" alt="器材二维码" /></div>
         <div>{{ qrGear.assetCode }} · {{ qrGear.name }}</div>
         <div class="mono">{{ qrGear.qrPayload }}</div>
-        <el-button @click="copyQr">复制二维码内容</el-button>
+        <button class="md-btn md-btn--outlined" type="button" @click="copyQr">复制二维码内容</button>
       </div>
-    </el-dialog>
+    </MdDialog>
   </MainLayout>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
-import { ElMessage } from 'element-plus'
 import http from '../../api/http'
 import MainLayout from '../../layouts/MainLayout.vue'
 import StatusTag from '../../components/StatusTag.vue'
+import MdDialog from '../../components/ui/MdDialog.vue'
+import MdField from '../../components/ui/MdField.vue'
+import MdSelect from '../../components/ui/MdSelect.vue'
+import { showMessage } from '../../ui/snackbar'
 import { accessoryTypeLabel } from '../../utils/labels'
 import { copyText } from '../../utils/format'
+
+const statusOptions = [
+  { value: 'AVAILABLE', label: '在库' },
+  { value: 'DAMAGED', label: '损坏待修' },
+  { value: 'RETIRED', label: '停用' }
+]
 
 const rows = ref([])
 const editOpen = ref(false)
@@ -135,8 +166,9 @@ async function load() {
 function openCreate() {
   editing.value = false
   currentId.value = null
-  Object.assign(form, emptyForm())
-  form.accessories = emptyForm().accessories
+  const blank = emptyForm()
+  Object.assign(form, blank)
+  form.accessories = blank.accessories
   editOpen.value = true
 }
 
@@ -199,7 +231,7 @@ async function showQr(row) {
 
 async function copyQr() {
   await copyText(qrGear.value.qrPayload)
-  ElMessage.success('已复制二维码内容')
+  showMessage('已复制二维码内容')
 }
 
 onMounted(load)

@@ -1,30 +1,46 @@
 <template>
   <MainLayout>
-    <div class="page-head">
+    <header class="md-toolbar">
       <div>
         <h1>扫码领用</h1>
         <p>扫描器材二维码，核对镜头、电池、存储卡的实点数量，然后确认领用。</p>
       </div>
-    </div>
-    <div class="split">
-      <section class="panel stack">
+    </header>
+    <div class="md-split">
+      <section class="md-pane md-stack">
         <QrScanBox v-model="payload" @recognize="preview" />
         <template v-if="previewData">
-          <h3>{{ previewData.requestNo }} · {{ previewData.gear.name }}</h3>
+          <h2>{{ previewData.requestNo }} · {{ previewData.gear.name }}</h2>
           <p>借用人 {{ previewData.borrowerName }} · 用途 {{ previewData.purpose }}</p>
           <p>应还 {{ formatDateTime(previewData.dueAt) }}</p>
           <AccessoryCheckList :rows="checks" />
-          <el-input v-model="note" placeholder="备注，可空" />
-          <el-button type="primary" :loading="loading" @click="submit">确认领用</el-button>
+          <MdField v-model="note" label="备注" placeholder="可空" />
+          <button class="md-btn md-btn--filled" type="button" :disabled="loading" @click="submit">
+            {{ loading ? '正在提交' : '确认领用' }}
+          </button>
         </template>
       </section>
-      <section class="panel">
-        <h3>待领用申请</h3>
-        <el-table :data="queue" size="small" @row-click="useRequest">
-          <el-table-column prop="requestNo" label="单号" width="140" />
-          <el-table-column prop="borrowerName" label="借用人" width="90" />
-          <el-table-column prop="gearName" label="器材" />
-        </el-table>
+      <section class="md-pane md-stack">
+        <h2>待领用申请</h2>
+        <div class="md-table-wrap">
+          <table class="md-table">
+            <thead>
+              <tr>
+                <th scope="col">单号</th>
+                <th scope="col">借用人</th>
+                <th scope="col">器材</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in queue" :key="row.id">
+                <td><button class="md-btn" type="button" @click="useRequest(row)">{{ row.requestNo }}</button></td>
+                <td>{{ row.borrowerName }}</td>
+                <td>{{ row.gearName }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p v-if="!queue.length" class="muted">没有待领用申请</p>
         <p class="muted">点一条记录会填入该器材的二维码内容，仍需识别并核对配件。</p>
       </section>
     </div>
@@ -38,6 +54,7 @@ import http from '../api/http'
 import MainLayout from '../layouts/MainLayout.vue'
 import QrScanBox from '../components/QrScanBox.vue'
 import AccessoryCheckList from '../components/AccessoryCheckList.vue'
+import MdField from '../components/ui/MdField.vue'
 import { formatDateTime } from '../utils/format'
 
 const route = useRoute()

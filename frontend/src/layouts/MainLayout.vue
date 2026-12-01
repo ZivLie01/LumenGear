@@ -1,40 +1,62 @@
 <template>
-  <div class="shell">
-    <aside class="side">
+  <div class="scaffold">
+    <a class="skip" href="#content">跳到主要内容</a>
+    <aside class="nav-rail">
       <div class="brand">
-        <div class="mark">LumenGear</div>
+        <div class="word">LumenGear</div>
         <div class="cn">拾光影像器材扫码借还</div>
       </div>
-      <nav class="nav">
-        <router-link v-for="item in menus" :key="item.to" :to="item.to">
-          <span>{{ item.label }}</span>
-          <em v-if="item.badge && openReminders" class="badge">{{ openReminders }}</em>
-        </router-link>
+      <nav aria-label="主导航">
+        <ul class="nav-list">
+          <li v-for="item in menus" :key="item.to">
+            <router-link :to="item.to">
+              <span>{{ item.label }}</span>
+              <em v-if="item.badge && openReminders" class="badge">{{ openReminders }}</em>
+            </router-link>
+          </li>
+        </ul>
       </nav>
-      <div class="side-foot">
+      <div class="rail-foot">
         <div class="who">
           {{ auth.user?.displayName }}
           <span>{{ roleLabel[auth.role] }} · {{ auth.user?.username }}</span>
         </div>
-        <el-button plain @click="logout">退出登录</el-button>
+        <button class="md-btn md-btn--outlined" type="button" @click="logout">退出登录</button>
       </div>
     </aside>
-    <main class="main">
-      <slot />
-    </main>
+    <div class="pane">
+      <header class="compact-bar">
+        <div class="brand">
+          <div class="word">LumenGear</div>
+          <div class="cn">{{ auth.user?.displayName }} · {{ roleLabel[auth.role] }}</div>
+        </div>
+        <button class="md-btn md-btn--outlined" type="button" @click="logout">退出登录</button>
+      </header>
+      <div id="content">
+        <slot />
+      </div>
+    </div>
+    <nav class="nav-bar" aria-label="主导航">
+      <router-link v-for="item in menus" :key="item.to" :to="item.to">{{ item.label }}</router-link>
+    </nav>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import http from '../api/http'
 import { useAuthStore } from '../stores/auth'
 import { roleLabel } from '../utils/labels'
 
 const auth = useAuthStore()
+const route = useRoute()
 const router = useRouter()
 const openReminders = ref(0)
+
+function revealNav() {
+  document.querySelector('.nav-bar a.router-link-active')?.scrollIntoView({ inline: 'center', block: 'nearest' })
+}
 
 const menus = computed(() => {
   if (auth.role === 'ADMIN') {
@@ -65,7 +87,10 @@ const menus = computed(() => {
   ]
 })
 
+watch(() => route.path, () => nextTick(revealNav))
+
 onMounted(async () => {
+  revealNav()
   try {
     const { data } = await http.get('/overdue-reminders')
     openReminders.value = data.filter((item) => item.status === 'OPEN').length

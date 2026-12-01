@@ -1,15 +1,26 @@
 <template>
-  <el-table :data="rows" size="small">
-    <el-table-column label="类型" width="100">
-      <template #default="{ row }">{{ accessoryTypeLabel[row.accessoryType] }}</template>
-    </el-table-column>
-    <el-table-column prop="accessoryName" label="配件" />
-    <el-table-column prop="expectedQuantity" label="应有" width="70" />
-    <el-table-column prop="actualQuantity" label="实点" width="70" />
-    <el-table-column label="结果" width="80">
-      <template #default="{ row }">{{ row.matched ? '一致' : '不符' }}</template>
-    </el-table-column>
-  </el-table>
+  <div class="md-table-wrap">
+    <table class="md-table">
+      <thead>
+        <tr>
+          <th scope="col">类型</th>
+          <th scope="col">配件</th>
+          <th scope="col">应有</th>
+          <th scope="col">实点</th>
+          <th scope="col">结果</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="row in rows" :key="row.accessoryId || row.accessoryName">
+          <td>{{ accessoryTypeLabel[row.accessoryType] }}</td>
+          <td>{{ row.accessoryName }}</td>
+          <td>{{ row.expectedQuantity }}</td>
+          <td>{{ row.actualQuantity }}</td>
+          <td>{{ row.matched ? '一致' : '不符' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </template>
 
 <script setup>

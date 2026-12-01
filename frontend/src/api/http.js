@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { ElMessage } from 'element-plus'
+import { showMessage } from '../ui/snackbar'
 
 const KEY = 'lumengear.auth'
 
@@ -32,7 +32,7 @@ http.interceptors.response.use(
         location.assign('/login')
       }
     }
-    ElMessage.error(message)
+    showMessage(message)
     return Promise.reject(error)
   }
 )
