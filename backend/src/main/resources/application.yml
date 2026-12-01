@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: lumengear
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/lumengear?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8&connectionTimeZone=Asia/Shanghai}
+    username: ${DB_USER:lumengear}
+    password: ${DB_PASSWORD:lumengear}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: Asia/Shanghai
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+  flyway:
+    enabled: true
+
+lumengear:
+  jwt:
+    secret: ${JWT_SECRET:lumengear-dev-secret-change-before-any-real-use-2026}
+    expiration-hours: 12
+
+logging:
+  level:
+    org.springframework.security: info
