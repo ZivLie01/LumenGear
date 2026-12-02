@@ -1,7 +1,4 @@
-export function formatDateTime(value) {
-  if (!value) return '—'
-  return String(value).replace('T', ' ').slice(0, 16)
-}
+export { formatDate, formatDateTime, weekday } from './date'
 
 export function shiftDateTime(hours) {
   const date = new Date(Date.now() + hours * 3600 * 1000)
