@@ -1,25 +1,24 @@
 <template>
   <MainLayout>
-    <header class="md-toolbar">
-      <div>
-        <h1>基础统计</h1>
-        <p>只统计借还闭环里已经发生的数量。</p>
-      </div>
-    </header>
-    <div v-if="stats" class="md-stats">
-      <div class="md-stat"><span>器材总数</span><b>{{ stats.gearTotal }}</b></div>
-      <div class="md-stat"><span>借出中</span><b>{{ stats.activeLoans }}</b></div>
-      <div class="md-stat"><span>逾期未还</span><b>{{ stats.overdueLoans }}</b></div>
-      <div class="md-stat"><span>待审核</span><b>{{ stats.pendingApprovals }}</b></div>
-      <div class="md-stat"><span>未确认提醒</span><b>{{ stats.openReminders }}</b></div>
-      <div class="md-stat"><span>损坏记录</span><b>{{ stats.damageTotal }}</b></div>
-      <div class="md-stat"><span>在库</span><b>{{ stats.gearByStatus.AVAILABLE || 0 }}</b></div>
-      <div class="md-stat"><span>损坏待修</span><b>{{ stats.gearByStatus.DAMAGED || 0 }}</b></div>
+    <PageHeader kicker="// 管理概览" title="基础统计" subtitle="只统计借还闭环里已经发生的数量。">
+      <template #subtitle>
+        <DateText :value="today" /> {{ weekday(today) }} · 只统计借还闭环里已经发生的数量
+      </template>
+    </PageHeader>
+    <div v-if="stats" class="stats-grid">
+      <StatCard k="// 器材总数" :value="stats.gearTotal" unit="件" />
+      <StatCard k="// 在库可借" :value="stats.gearByStatus.AVAILABLE || 0" unit="件" variant="teal" />
+      <StatCard k="// 借出中" :value="stats.activeLoans" unit="件" variant="ink" />
+      <StatCard k="// 待审核" :value="stats.pendingApprovals" unit="项" :corner="stats.pendingApprovals > 0" />
+      <StatCard k="// 已逾期" :value="stats.overdueLoans" unit="件" :variant="stats.overdueLoans ? 'crim' : ''" />
+      <StatCard k="// 未确认提醒" :value="stats.openReminders" unit="条" />
+      <StatCard k="// 损坏记录" :value="stats.damageTotal" unit="条" />
+      <StatCard k="// 损坏待修" :value="stats.gearByStatus.DAMAGED || 0" unit="件" />
     </div>
-    <div v-if="stats" class="md-split">
-      <section class="md-pane">
+    <div v-if="stats" class="split">
+      <section class="card">
         <h2>器材状态</h2>
-        <table class="md-table">
+        <table class="tbl">
           <thead>
             <tr>
               <th scope="col">状态</th>
@@ -28,15 +27,15 @@
           </thead>
           <tbody>
             <tr v-for="row in gearRows" :key="row.status">
-              <td>{{ gearStatusLabel[row.status] }}</td>
-              <td>{{ row.count }}</td>
+              <td><StatusChip kind="gear" :status="row.status" /></td>
+              <td class="num">{{ row.count }}</td>
             </tr>
           </tbody>
         </table>
       </section>
-      <section class="md-pane">
+      <section class="card">
         <h2>借用状态</h2>
-        <table class="md-table">
+        <table class="tbl">
           <thead>
             <tr>
               <th scope="col">状态</th>
@@ -44,9 +43,9 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="row in requestRows" :key="row.status">
-              <td>{{ requestStatusLabel[row.status] }}</td>
-              <td>{{ row.count }}</td>
+            <tr v-for="row in requestRows" :key="row.status" :class="{ warn: row.status === 'OVERDUE' && row.count }">
+              <td><StatusChip :status="row.status" /></td>
+              <td class="num">{{ row.count }}</td>
             </tr>
           </tbody>
         </table>
@@ -58,10 +57,15 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import http from '../../api/http'
+import DateText from '../../components/ui/DateText.vue'
+import PageHeader from '../../components/ui/PageHeader.vue'
+import StatCard from '../../components/ui/StatCard.vue'
+import StatusChip from '../../components/ui/StatusChip.vue'
 import MainLayout from '../../layouts/MainLayout.vue'
-import { gearStatusLabel, requestStatusLabel } from '../../utils/labels'
+import { weekday } from '../../utils/date'
 
 const stats = ref(null)
+const today = new Date()
 
 const gearRows = computed(() => Object.entries(stats.value?.gearByStatus || {}).map(([status, count]) => ({ status, count })))
 const requestRows = computed(() => Object.entries(stats.value?.requestByStatus || {}).map(([status, count]) => ({ status, count })))
