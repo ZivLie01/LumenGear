@@ -1,0 +1,70 @@
+/* LumenGear v0.2 tokens, copied from the design stylesheet (:root and [data-theme="dark"]). */
+:root{
+  /* ---- 色彩角色 · 浅色 ---- */
+  --lg-surface:#FFF8F6;
+  --lg-surface-lowest:#FFFFFF;
+  --lg-surface-low:#FAF2F0;
+  --lg-surface-container:#F4ECEA;
+  --lg-surface-high:#EFE6E4;
+  --lg-surface-highest:#E9E1DF;
+  --lg-surface-dim:#E0D8D6;
+  --lg-on-surface:#1E1B1A;
+  --lg-on-surface-variant:#4A4645;
+  --lg-outline:#7C7674;
+  --lg-outline-variant:#CCC5C3;
+  --lg-ink:#332F2F;            /* 主按钮 / 信息条 / 选中态 */
+  --lg-on-ink:#F7EFED;
+  --lg-accent-brown:#715952;   /* 暖石墨 primary，只用于图标和链接 */
+  --lg-signal:#FED121;         /* 信号黄：终末地/未许之地商店采样 */
+  --lg-on-signal:#231B00;
+  --lg-teal-c:#C0EAEE;  --lg-on-teal-c:#184145;  --lg-teal:#3D6569;  --lg-on-teal:#FFFFFF; --lg-teal-deco:#8EB5B9;
+  --lg-ochre-c:#FFDEAC; --lg-on-ochre-c:#513600; --lg-ochre:#7A591B; --lg-ochre-deco:#DBAF66;
+  --lg-cream:#ECE6C5;   --lg-on-cream:#3F3C21;
+  --lg-crimson:#B32636; --lg-on-crimson:#FFFFFF; --lg-crimson-c:#FFDAD9; --lg-on-crimson-c:#680014;
+  --lg-navy:#263957;
+  /* ---- 字体 ---- */
+  --f-sans:"Noto Sans SC","Noto Sans CJK SC","HarmonyOS Sans SC","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+  --f-num:"Barlow Semi Condensed","Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --f-cond:"Barlow Condensed","Bahnschrift Condensed","Arial Narrow",sans-serif;
+  --f-mono:"JetBrains Mono","Cascadia Mono","Consolas",ui-monospace,monospace;
+  /* ---- 字号（比 v0.1 小一档，正文 14）---- */
+  --t-display:40px; --t-h1:22px; --t-h2:16px; --t-h3:14px;
+  --t-body:14px; --t-small:13px; --t-label:12px; --t-micro:11px;
+  /* ---- 间距 4pt 栅格 ---- */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
+  /* ---- 圆角 ---- */
+  --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-full:999px;
+  /* ---- 控件高度 ---- */
+  --h-btn:36px; --h-btn-sm:30px; --h-input:38px; --h-chip:24px; --h-row:44px; --h-top:52px; --w-rail:76px;
+  /* ---- 层级：先用色块，浮层才用影 ---- */
+  --e0:none;
+  --e1:0 1px 2px rgba(30,27,26,.08);
+  --e2:0 6px 16px -4px rgba(30,27,26,.14),0 1px 2px rgba(30,27,26,.06);
+  --e3:0 14px 32px -8px rgba(30,27,26,.22),0 2px 4px rgba(30,27,26,.08);
+  --key-hi:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.28),0 1px 1px rgba(30,27,26,.2);
+  --noise:.05;
+}
+[data-theme="dark"]{
+  --lg-surface:#161312;
+  --lg-surface-lowest:#100E0D;
+  --lg-surface-low:#1E1B1A;
+  --lg-surface-container:#221F1E;
+  --lg-surface-high:#2D2928;
+  --lg-surface-highest:#383433;
+  --lg-surface-dim:#161312;
+  --lg-on-surface:#E9E1DF;
+  --lg-on-surface-variant:#CCC5C3;
+  --lg-outline:#968F8E;
+  --lg-outline-variant:#4A4645;
+  --lg-ink:#E9E1DF;
+  --lg-on-ink:#1E1B1A;
+  --lg-accent-brown:#E0C0B7;
+  --lg-teal-c:#254D50; --lg-on-teal-c:#C0EAEE; --lg-teal:#A5CED2; --lg-on-teal:#09363A;
+  --lg-ochre-c:#5F4102; --lg-on-ochre-c:#FFDEAC; --lg-ochre:#ECC078;
+  --lg-crimson:#FFB3B2; --lg-on-crimson:#680014; --lg-crimson-c:#910621; --lg-on-crimson-c:#FFDAD9;
+  --e1:0 1px 2px rgba(0,0,0,.5);
+  --e2:0 6px 16px -4px rgba(0,0,0,.6);
+  --e3:0 14px 32px -8px rgba(0,0,0,.7);
+  --key-hi:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.2),0 1px 1px rgba(0,0,0,.5);
+  --noise:.09;
+}

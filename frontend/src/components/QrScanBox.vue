@@ -1,28 +1,30 @@
 <template>
-  <div class="md-stack">
-    <label class="md-field">
-      <span class="md-field__label">二维码内容</span>
-      <textarea
-        class="md-field__control"
-        rows="3"
+  <div class="stack">
+    <ScanFrame>
+      <div id="qr-reader" />
+    </ScanFrame>
+    <label class="field">
+      手动输入编号
+      <input
+        class="lg-control"
         :value="payload"
         placeholder="扫描结果会填到这里，也可以直接粘贴，例如 LUMENGEAR:GEAR:lg-seed-a7m4"
         @input="payload = $event.target.value"
       />
     </label>
-    <div class="md-actions">
-      <button v-if="!scanning" class="md-btn md-btn--outlined" type="button" @click="start">打开摄像头扫描</button>
-      <button v-else class="md-btn md-btn--outlined" type="button" @click="stop">停止扫描</button>
-      <button class="md-btn md-btn--filled" type="button" :disabled="!payload.trim()" @click="$emit('recognize', payload.trim())">识别二维码</button>
+    <div class="row">
+      <button v-if="!scanning" class="btn tonal" type="button" @click="start">打开摄像头扫描</button>
+      <button v-else class="btn tonal" type="button" @click="stop">停止扫描</button>
+      <button class="btn filled" type="button" :disabled="!payload.trim()" @click="$emit('recognize', payload.trim())">识别二维码</button>
     </div>
     <p v-if="error" class="muted">{{ error }}</p>
-    <div id="qr-reader" />
   </div>
 </template>
 
 <script setup>
 import { onBeforeUnmount, ref } from 'vue'
 import { Html5Qrcode } from 'html5-qrcode'
+import ScanFrame from './ui/ScanFrame.vue'
 
 const payload = defineModel({ type: String, default: '' })
 defineEmits(['recognize'])

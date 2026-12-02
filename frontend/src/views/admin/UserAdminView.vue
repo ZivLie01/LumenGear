@@ -1,15 +1,11 @@
 <template>
   <MainLayout>
-    <header class="md-toolbar">
-      <div>
-        <h1>用户与权限</h1>
-        <p>借用人、器材管理员和管理员使用同一个登录入口。</p>
-      </div>
-      <button class="md-btn md-btn--filled" type="button" @click="openCreate">新建账号</button>
-    </header>
-    <section class="md-pane">
+    <PageHeader kicker="// 用户与权限" title="用户与权限" subtitle="借用人、器材管理员和管理员使用同一个登录入口。">
+      <button class="btn filled" type="button" @click="openCreate">新建账号</button>
+    </PageHeader>
+    <section class="card">
       <div class="md-table-wrap">
-        <table class="md-table">
+        <table class="tbl">
           <thead>
             <tr>
               <th scope="col">用户名</th>
@@ -27,7 +23,7 @@
               <td>{{ roleLabel[row.role] }}</td>
               <td>{{ row.phone }}</td>
               <td>{{ row.enabled ? '启用' : '停用' }}</td>
-              <td><button class="md-btn" type="button" @click="openEdit(row)">编辑</button></td>
+              <td><button class="btn tonal sm" type="button" @click="openEdit(row)">编辑</button></td>
             </tr>
           </tbody>
         </table>
@@ -45,8 +41,8 @@
         <span>{{ form.enabled ? '启用' : '停用' }}</span>
       </label>
       <template #actions>
-        <button class="md-btn" type="button" @click="dialogOpen = false">取消</button>
-        <button class="md-btn md-btn--filled" type="button" @click="save">保存</button>
+        <button class="btn text" type="button" @click="dialogOpen = false">取消</button>
+        <button class="btn filled" type="button" @click="save">保存</button>
       </template>
     </MdDialog>
   </MainLayout>
@@ -57,6 +53,7 @@ import { onMounted, reactive, ref } from 'vue'
 import http from '../../api/http'
 import MainLayout from '../../layouts/MainLayout.vue'
 import MdDialog from '../../components/ui/MdDialog.vue'
+import PageHeader from '../../components/ui/PageHeader.vue'
 import MdField from '../../components/ui/MdField.vue'
 import MdSelect from '../../components/ui/MdSelect.vue'
 import { roleLabel } from '../../utils/labels'

@@ -1,41 +1,41 @@
 <template>
-  <div class="scaffold">
+  <div class="app paper">
     <a class="skip" href="#content">跳到主要内容</a>
-    <aside class="nav-rail">
+    <header class="top">
       <div class="brand">
-        <div class="word">LumenGear</div>
-        <div class="cn">拾光影像器材扫码借还</div>
-      </div>
-      <nav aria-label="主导航">
-        <ul class="nav-list">
-          <li v-for="item in menus" :key="item.to">
-            <router-link :to="item.to">
-              <span>{{ item.label }}</span>
-              <em v-if="item.badge && openReminders" class="badge">{{ openReminders }}</em>
-            </router-link>
-          </li>
-        </ul>
-      </nav>
-      <div class="rail-foot">
-        <div class="who">
-          {{ auth.user?.displayName }}
-          <span>{{ roleLabel[auth.role] }} · {{ auth.user?.username }}</span>
+        <BrandMark />
+        <div>
+          <b>LumenGear</b>
+          <small>拾光 · 扫码借还</small>
         </div>
-        <button class="md-btn md-btn--outlined" type="button" @click="logout">退出登录</button>
       </div>
-    </aside>
-    <div class="pane">
-      <header class="compact-bar">
-        <div class="brand">
-          <div class="word">LumenGear</div>
-          <div class="cn">{{ auth.user?.displayName }} · {{ roleLabel[auth.role] }}</div>
-        </div>
-        <button class="md-btn md-btn--outlined" type="button" @click="logout">退出登录</button>
-      </header>
-      <div id="content">
-        <slot />
+      <slot name="search" />
+      <div class="sp" />
+      <div class="today">
+        <AppIcon name="calendar" sm />
+        <b><DateText :value="today" /></b>
+        <span>{{ weekday(today) }}</span>
       </div>
-    </div>
+      <div class="role"><i>{{ roleMark[auth.role] || '用' }}</i>{{ roleLabel[auth.role] }} · {{ auth.user?.displayName }}</div>
+      <button class="btn tonal sm mobile-logout" type="button" @click="logout">退出</button>
+    </header>
+    <nav class="rail" aria-label="主导航">
+      <router-link v-for="item in menus" :key="item.to" :to="item.to">
+        <span class="pill">
+          <AppIcon :name="item.icon" />
+          <em v-if="item.badge && openReminders" class="bd">{{ openReminders }}</em>
+        </span>
+        {{ item.label }}
+      </router-link>
+      <span class="grow" />
+      <button class="rail-exit" type="button" @click="logout">
+        <span class="pill"><AppIcon name="logout" /></span>
+        退出
+      </button>
+    </nav>
+    <main id="content" class="main">
+      <slot />
+    </main>
     <nav class="nav-bar" aria-label="主导航">
       <router-link v-for="item in menus" :key="item.to" :to="item.to">{{ item.label }}</router-link>
     </nav>
@@ -43,54 +43,52 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import http from '../api/http'
+import AppIcon from '../components/ui/AppIcon.vue'
+import BrandMark from '../components/ui/BrandMark.vue'
+import DateText from '../components/ui/DateText.vue'
 import { useAuthStore } from '../stores/auth'
+import { weekday } from '../utils/date'
 import { roleLabel } from '../utils/labels'
 
 const auth = useAuthStore()
-const route = useRoute()
 const router = useRouter()
 const openReminders = ref(0)
-
-function revealNav() {
-  document.querySelector('.nav-bar a.router-link-active')?.scrollIntoView({ inline: 'center', block: 'nearest' })
-}
+const today = new Date()
+const roleMark = { BORROWER: '借', STAFF: '员', ADMIN: '管' }
 
 const menus = computed(() => {
   if (auth.role === 'ADMIN') {
     return [
-      { to: '/admin/stats', label: '基础统计' },
-      { to: '/admin/gear', label: '器材档案' },
-      { to: '/admin/users', label: '用户与权限' },
-      { to: '/my-requests', label: '借用记录' },
-      { to: '/reminders', label: '逾期提醒', badge: true },
-      { to: '/damages', label: '损坏记录' }
+      { to: '/admin/stats', label: '基础统计', icon: 'chart' },
+      { to: '/admin/gear', label: '器材档案', icon: 'camera' },
+      { to: '/admin/users', label: '用户与权限', icon: 'users' },
+      { to: '/my-requests', label: '借用记录', icon: 'list' },
+      { to: '/reminders', label: '逾期提醒', icon: 'bell', badge: true },
+      { to: '/damages', label: '损坏记录', icon: 'alert' }
     ]
   }
   if (auth.role === 'STAFF') {
     return [
-      { to: '/approvals', label: '待审核' },
-      { to: '/checkout', label: '扫码领用' },
-      { to: '/return', label: '扫码归还' },
-      { to: '/my-requests', label: '借用记录' },
-      { to: '/reminders', label: '逾期提醒', badge: true },
-      { to: '/damages', label: '损坏登记' },
-      { to: '/gear', label: '器材查询' }
+      { to: '/approvals', label: '待审核', icon: 'check' },
+      { to: '/checkout', label: '扫码领用', icon: 'scan' },
+      { to: '/return', label: '扫码归还', icon: 'scan' },
+      { to: '/my-requests', label: '借用记录', icon: 'list' },
+      { to: '/reminders', label: '逾期提醒', icon: 'bell', badge: true },
+      { to: '/damages', label: '损坏登记', icon: 'alert' },
+      { to: '/gear', label: '器材查询', icon: 'grid' }
     ]
   }
   return [
-    { to: '/gear', label: '器材' },
-    { to: '/my-requests', label: '我的借用' },
-    { to: '/reminders', label: '逾期提醒', badge: true }
+    { to: '/gear', label: '器材', icon: 'grid' },
+    { to: '/my-requests', label: '我的借用', icon: 'list' },
+    { to: '/reminders', label: '逾期提醒', icon: 'bell', badge: true }
   ]
 })
 
-watch(() => route.path, () => nextTick(revealNav))
-
 onMounted(async () => {
-  revealNav()
   try {
     const { data } = await http.get('/overdue-reminders')
     openReminders.value = data.filter((item) => item.status === 'OPEN').length

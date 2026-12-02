@@ -1,6 +1,6 @@
 <template>
   <div class="md-table-wrap">
-    <table class="md-table">
+    <table class="tbl">
       <thead>
         <tr>
           <th scope="col">类型</th>
@@ -11,11 +11,11 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="row in rows" :key="row.accessoryId || row.accessoryName">
+        <tr v-for="row in rows" :key="row.accessoryId || row.accessoryName" :class="{ warn: row.matched === false }">
           <td>{{ accessoryTypeLabel[row.accessoryType] }}</td>
           <td>{{ row.accessoryName }}</td>
-          <td>{{ row.expectedQuantity }}</td>
-          <td>{{ row.actualQuantity }}</td>
+          <td class="num">{{ row.expectedQuantity }}</td>
+          <td class="num">{{ row.actualQuantity }}</td>
           <td>{{ row.matched ? '一致' : '不符' }}</td>
         </tr>
       </tbody>

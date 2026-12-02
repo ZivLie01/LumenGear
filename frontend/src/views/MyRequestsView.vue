@@ -1,38 +1,44 @@
 <template>
   <MainLayout>
-    <header class="md-toolbar">
-      <div>
-        <h1>{{ auth.role === 'BORROWER' ? '我的借用' : '借用记录' }}</h1>
-        <p>从申请到归还的状态都留在同一条记录上。</p>
-      </div>
-    </header>
-    <section class="md-pane">
-      <div class="md-table-wrap">
-        <table class="md-table">
-          <thead>
-            <tr>
-              <th scope="col">单号</th>
-              <th scope="col">编号</th>
-              <th scope="col">器材</th>
-              <th v-if="auth.role !== 'BORROWER'" scope="col">借用人</th>
-              <th scope="col">预计归还</th>
-              <th scope="col">状态</th>
-              <th scope="col">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in rows" :key="row.id">
-              <td>{{ row.requestNo }}</td>
-              <td>{{ row.assetCode }}</td>
-              <td>{{ row.gearName }}</td>
-              <td v-if="auth.role !== 'BORROWER'">{{ row.borrowerName }}</td>
-              <td>{{ formatDateTime(row.expectedReturnAt) }}</td>
-              <td><StatusTag :value="row.status" /></td>
-              <td><button class="md-btn md-btn--text" type="button" @click="$router.push(`/requests/${row.id}`)">查看</button></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <PageHeader
+      kicker="// 借用记录"
+      :title="auth.role === 'BORROWER' ? '我的借还记录' : '借用记录'"
+      subtitle="从申请到归还的状态都留在同一条记录上。"
+    />
+    <div v-if="rows.length" class="stats-grid">
+      <StatCard k="// 借用中" :value="count('CHECKED_OUT', 'OVERDUE')" unit="件" variant="ink" />
+      <StatCard k="// 已逾期" :value="count('OVERDUE')" unit="件" :variant="count('OVERDUE') ? 'crim' : ''" />
+      <StatCard k="// 待审核" :value="count('PENDING')" unit="件" :corner="count('PENDING') > 0" />
+      <StatCard k="// 已归还" :value="count('RETURNED')" unit="件" />
+    </div>
+    <section class="card">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th scope="col">单号</th>
+            <th scope="col">编号</th>
+            <th scope="col">器材</th>
+            <th v-if="auth.role !== 'BORROWER'" scope="col">借用人</th>
+            <th scope="col">预计归还</th>
+            <th scope="col">状态</th>
+            <th scope="col">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in rows" :key="row.id" :class="{ warn: row.status === 'OVERDUE' }">
+            <td class="mono">{{ row.requestNo }}</td>
+            <td class="mono">{{ row.assetCode }}</td>
+            <td class="nm">{{ row.gearName }}</td>
+            <td v-if="auth.role !== 'BORROWER'">{{ row.borrowerName }}</td>
+            <td>
+              <DateText :value="row.expectedReturnAt" with-time />
+              <div v-if="row.status === 'OVERDUE' && overdueDayCount(row.expectedReturnAt)" class="xs">逾期 {{ overdueDayCount(row.expectedReturnAt) }} 天</div>
+            </td>
+            <td><StatusChip :status="row.status" /></td>
+            <td><button class="btn text" type="button" @click="$router.push(`/requests/${row.id}`)">查看</button></td>
+          </tr>
+        </tbody>
+      </table>
       <p v-if="!rows.length" class="muted">还没有借用记录</p>
     </section>
   </MainLayout>
@@ -41,13 +47,20 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import http from '../api/http'
+import DateText from '../components/ui/DateText.vue'
+import PageHeader from '../components/ui/PageHeader.vue'
+import StatCard from '../components/ui/StatCard.vue'
+import StatusChip from '../components/ui/StatusChip.vue'
 import MainLayout from '../layouts/MainLayout.vue'
-import StatusTag from '../components/StatusTag.vue'
 import { useAuthStore } from '../stores/auth'
-import { formatDateTime } from '../utils/format'
+import { overdueDayCount } from '../utils/date'
 
 const auth = useAuthStore()
 const rows = ref([])
+
+function count(...statuses) {
+  return rows.value.filter((item) => statuses.includes(item.status)).length
+}
 
 onMounted(async () => {
   const { data } = await http.get('/borrow-requests')

@@ -1,71 +1,96 @@
 <template>
   <MainLayout>
-    <header class="md-toolbar">
-      <div>
-        <h1>{{ detail?.requestNo || '借用记录' }}</h1>
-        <p v-if="detail">{{ detail.assetCode }} · {{ detail.gearName }}</p>
-      </div>
-      <div v-if="detail" class="md-toolbar__actions">
-        <StatusTag :value="detail.status" />
-        <button v-if="canCancel" class="md-btn md-btn--outlined" type="button" @click="cancel">取消申请</button>
-        <button v-if="canReview" class="md-btn md-btn--filled" type="button" @click="approve">通过</button>
-        <button v-if="canReview" class="md-btn md-btn--outlined" type="button" @click="rejectOpen = true">驳回</button>
-        <button v-if="canCheckout" class="md-btn md-btn--filled" type="button" @click="$router.push({ path: '/checkout', query: { requestId: detail.id } })">去领用</button>
-        <button v-if="canReturn" class="md-btn md-btn--filled" type="button" @click="$router.push({ path: '/return', query: { requestId: detail.id } })">去归还</button>
-      </div>
-    </header>
-    <div v-if="detail" class="md-split">
-      <section class="md-pane md-stack">
-        <p>借用人：{{ detail.borrowerName }} {{ detail.borrowerPhone || '' }}</p>
+    <PageHeader kicker="// 借用详情" :title="detail?.requestNo || '借用记录'" :subtitle="detail ? `${detail.assetCode} · ${detail.gearName}` : ''">
+      <template v-if="detail">
+        <StatusChip :status="detail.status" />
+        <button v-if="canCancel" class="btn tonal" type="button" @click="cancel">取消申请</button>
+        <button v-if="canReview" class="btn filled" type="button" @click="approve">通过</button>
+        <button v-if="canReview" class="btn danger" type="button" @click="rejectOpen = true">驳回</button>
+        <button v-if="canCheckout" class="btn filled" type="button" @click="$router.push({ path: '/checkout', query: { requestId: detail.id } })">去领用</button>
+        <button v-if="canReturn" class="btn filled" type="button" @click="$router.push({ path: '/return', query: { requestId: detail.id } })">去归还</button>
+      </template>
+    </PageHeader>
+    <div v-if="detail" class="split">
+      <section class="card stack">
+        <InfoBar :items="[{ label: '借用人 // WHO', value: `${detail.borrowerName} ${detail.borrowerPhone || ''}`.trim(), numeric: false }]" />
         <p>用途：{{ detail.purpose }}</p>
-        <p>预计领用 {{ formatDateTime(detail.expectedCheckoutAt) }} · 预计归还 {{ formatDateTime(detail.expectedReturnAt) }}</p>
+        <div class="row" style="align-items: stretch">
+          <DateBlock :date="detail.expectedCheckoutAt" role="借出" size="sm" />
+          <span class="muted">→</span>
+          <DateBlock :date="detail.expectedReturnAt" role="应还" :variant="detail.status === 'OVERDUE' ? 'crim' : 'ink'" size="sm" />
+        </div>
+        <p class="xs muted">
+          预计领用 <DateText :value="detail.expectedCheckoutAt" with-time />
+          · 预计归还 <DateText :value="detail.expectedReturnAt" with-time />
+          <template v-if="detail.status === 'OVERDUE' && overdueDayCount(detail.expectedReturnAt)">
+            · 逾期 {{ overdueDayCount(detail.expectedReturnAt) }} 天
+          </template>
+        </p>
         <p v-if="detail.rejectReason">驳回原因：{{ detail.rejectReason }}</p>
         <h2>配件核对</h2>
         <template v-if="detail.checkout">
-          <p>领用 {{ formatDateTime(detail.checkout.checkedOutAt) }} · {{ detail.checkout.operatorName }} · 应还 {{ formatDateTime(detail.checkout.dueAt) }}</p>
+          <p>领用 <DateText :value="detail.checkout.checkedOutAt" with-time /> · {{ detail.checkout.operatorName }} · 应还 <DateText :value="detail.checkout.dueAt" with-time /></p>
           <CheckTable :rows="detail.checkout.accessories" />
         </template>
         <template v-if="detail.returnRecord">
-          <p>归还 {{ formatDateTime(detail.returnRecord.returnedAt) }} · {{ detail.returnRecord.operatorName }} · {{ conditionLabel[detail.returnRecord.itemCondition] }}</p>
+          <p>归还 <DateText :value="detail.returnRecord.returnedAt" with-time /> · {{ detail.returnRecord.operatorName }} · {{ conditionLabel[detail.returnRecord.itemCondition] }}</p>
           <CheckTable :rows="detail.returnRecord.accessories" />
         </template>
         <p v-if="!detail.checkout" class="muted">尚未领用。</p>
       </section>
-      <section class="md-pane">
+      <section class="card">
         <h2>过程</h2>
         <ol class="timeline">
           <li>
-            <time>{{ formatDateTime(detail.createdAt) }}</time>
-            <div>提交申请</div>
+            <span class="dt" />
+            <div>
+              <DateText :value="detail.createdAt" with-time />
+              <div>提交申请</div>
+            </div>
           </li>
           <li v-if="detail.reviewedAt">
-            <time>{{ formatDateTime(detail.reviewedAt) }}</time>
-            <div>{{ detail.status === 'REJECTED' ? '驳回' : '审核' }} · {{ detail.reviewerName }}</div>
+            <span class="dt" />
+            <div>
+              <DateText :value="detail.reviewedAt" with-time />
+              <div>{{ detail.status === 'REJECTED' ? '驳回' : '审核' }} · {{ detail.reviewerName }}</div>
+            </div>
           </li>
           <li v-if="detail.checkout">
-            <time>{{ formatDateTime(detail.checkout.checkedOutAt) }}</time>
-            <div>扫码领用 · 配件{{ detail.checkout.accessoryComplete ? '一致' : '不符' }}</div>
+            <span class="dt" />
+            <div>
+              <DateText :value="detail.checkout.checkedOutAt" with-time />
+              <div>扫码领用 · 配件{{ detail.checkout.accessoryComplete ? '一致' : '不符' }}</div>
+            </div>
           </li>
           <li v-for="item in detail.reminders" :key="item.id">
-            <time>{{ formatDateTime(item.remindedAt) }}</time>
-            <div>{{ item.message }}</div>
+            <span class="dt" />
+            <div>
+              <DateText :value="item.remindedAt" with-time />
+              <div>{{ formatProseDates(item.message) }}</div>
+            </div>
           </li>
           <li v-if="detail.returnRecord">
-            <time>{{ formatDateTime(detail.returnRecord.returnedAt) }}</time>
-            <div>扫码归还 · 配件{{ detail.returnRecord.accessoryComplete ? '一致' : '不符' }}</div>
+            <span class="dt" />
+            <div>
+              <DateText :value="detail.returnRecord.returnedAt" with-time />
+              <div>扫码归还 · 配件{{ detail.returnRecord.accessoryComplete ? '一致' : '不符' }}</div>
+            </div>
           </li>
           <li v-for="item in detail.damages" :key="item.id">
-            <time>{{ formatDateTime(item.createdAt) }}</time>
-            <div>损坏登记（{{ severityLabel[item.severity] }}）· {{ item.description }}</div>
+            <span class="dt" />
+            <div>
+              <DateText :value="item.createdAt" with-time />
+              <div>损坏登记（{{ severityLabel[item.severity] }}）· {{ item.description }}</div>
+            </div>
           </li>
         </ol>
       </section>
     </div>
-    <MdDialog v-model:open="rejectOpen" title="驳回申请" class="md-dialog--narrow">
+    <MdDialog v-model:open="rejectOpen" title="驳回申请">
       <MdField v-model="reason" label="驳回原因" multiline :rows="3" placeholder="填写驳回原因" />
       <template #actions>
-        <button class="md-btn md-btn--text" type="button" @click="rejectOpen = false">取消</button>
-        <button class="md-btn md-btn--filled" type="button" @click="reject">确认驳回</button>
+        <button class="btn text" type="button" @click="rejectOpen = false">取消</button>
+        <button class="btn danger" type="button" @click="reject">确认驳回</button>
       </template>
     </MdDialog>
   </MainLayout>
@@ -75,14 +100,18 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import http from '../api/http'
-import MainLayout from '../layouts/MainLayout.vue'
-import StatusTag from '../components/StatusTag.vue'
 import CheckTable from '../components/CheckTable.vue'
+import DateBlock from '../components/ui/DateBlock.vue'
+import DateText from '../components/ui/DateText.vue'
+import InfoBar from '../components/ui/InfoBar.vue'
 import MdDialog from '../components/ui/MdDialog.vue'
 import MdField from '../components/ui/MdField.vue'
+import PageHeader from '../components/ui/PageHeader.vue'
+import StatusChip from '../components/ui/StatusChip.vue'
+import MainLayout from '../layouts/MainLayout.vue'
 import { useAuthStore } from '../stores/auth'
 import { conditionLabel, severityLabel } from '../utils/labels'
-import { formatDateTime } from '../utils/format'
+import { formatProseDates, overdueDayCount } from '../utils/date'
 
 const route = useRoute()
 const auth = useAuthStore()
