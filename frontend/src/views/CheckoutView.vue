@@ -1,45 +1,44 @@
 <template>
   <MainLayout>
-    <header class="md-toolbar">
-      <div>
-        <h1>扫码领用</h1>
-        <p>扫描器材二维码，核对镜头、电池、存储卡的实点数量，然后确认领用。</p>
-      </div>
-    </header>
-    <div class="md-split">
-      <section class="md-pane md-stack">
+    <PageHeader kicker="// 扫码领用" title="扫码领用" subtitle="扫描器材二维码，核对镜头、电池、存储卡的实点数量，然后确认领用。">
+      <InfoBar :items="[{ label: '待领用 // QUEUE', value: `${queue.length} 件` }]" />
+    </PageHeader>
+    <div class="split">
+      <section class="stack">
         <QrScanBox v-model="payload" @recognize="preview" />
         <template v-if="previewData">
-          <h2>{{ previewData.requestNo }} · {{ previewData.gear.name }}</h2>
-          <p>借用人 {{ previewData.borrowerName }} · 用途 {{ previewData.purpose }}</p>
-          <p>应还 {{ formatDateTime(previewData.dueAt) }}</p>
-          <AccessoryCheckList :rows="checks" />
-          <MdField v-model="note" label="备注" placeholder="可空" />
-          <button class="md-btn md-btn--filled" type="button" :disabled="loading" @click="submit">
-            {{ loading ? '正在提交' : '确认领用' }}
-          </button>
+          <section class="card stack">
+            <h2 class="mono">{{ previewData.requestNo }}</h2>
+            <h3 style="margin: 0">{{ previewData.gear.name }}</h3>
+            <p>借用人 {{ previewData.borrowerName }} · 用途 {{ previewData.purpose }}</p>
+            <DateBlock :date="previewData.dueAt" role="应还" variant="ink" size="sm" />
+            <p class="xs muted">应还 <DateText :value="previewData.dueAt" with-time /></p>
+            <AccessoryCheckList :rows="checks" />
+            <MdField v-model="note" label="备注" placeholder="可空" />
+            <button class="btn filled lg" type="button" :disabled="loading" @click="submit">
+              {{ loading ? '正在提交' : '确认领用' }}
+            </button>
+          </section>
         </template>
       </section>
-      <section class="md-pane md-stack">
+      <section class="card stack">
         <h2>待领用申请</h2>
-        <div class="md-table-wrap">
-          <table class="md-table">
-            <thead>
-              <tr>
-                <th scope="col">单号</th>
-                <th scope="col">借用人</th>
-                <th scope="col">器材</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in queue" :key="row.id">
-                <td><button class="md-btn" type="button" @click="useRequest(row)">{{ row.requestNo }}</button></td>
-                <td>{{ row.borrowerName }}</td>
-                <td>{{ row.gearName }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th scope="col">单号</th>
+              <th scope="col">借用人</th>
+              <th scope="col">器材</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in queue" :key="row.id">
+              <td><button class="btn text" type="button" @click="useRequest(row)">{{ row.requestNo }}</button></td>
+              <td>{{ row.borrowerName }}</td>
+              <td>{{ row.gearName }}</td>
+            </tr>
+          </tbody>
+        </table>
         <p v-if="!queue.length" class="muted">没有待领用申请</p>
         <p class="muted">点一条记录会填入该器材的二维码内容，仍需识别并核对配件。</p>
       </section>
@@ -51,11 +50,14 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import http from '../api/http'
-import MainLayout from '../layouts/MainLayout.vue'
-import QrScanBox from '../components/QrScanBox.vue'
 import AccessoryCheckList from '../components/AccessoryCheckList.vue'
+import QrScanBox from '../components/QrScanBox.vue'
+import DateBlock from '../components/ui/DateBlock.vue'
+import DateText from '../components/ui/DateText.vue'
+import InfoBar from '../components/ui/InfoBar.vue'
 import MdField from '../components/ui/MdField.vue'
-import { formatDateTime } from '../utils/format'
+import PageHeader from '../components/ui/PageHeader.vue'
+import MainLayout from '../layouts/MainLayout.vue'
 
 const route = useRoute()
 const router = useRouter()
