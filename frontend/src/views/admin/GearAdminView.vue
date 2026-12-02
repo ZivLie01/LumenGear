@@ -1,15 +1,11 @@
 <template>
   <MainLayout>
-    <header class="md-toolbar">
-      <div>
-        <h1>器材档案</h1>
-        <p>维护器材、配件和二维码。编号和二维码生成后保持不变，方便贴在机身上。</p>
-      </div>
-      <button class="md-btn md-btn--filled" type="button" @click="openCreate">新建器材</button>
-    </header>
-    <section class="md-pane">
+    <PageHeader kicker="// 器材档案" title="器材档案" subtitle="维护器材、配件和二维码。编号和二维码生成后保持不变，方便贴在机身上。">
+      <button class="btn filled" type="button" @click="openCreate">新建器材</button>
+    </PageHeader>
+    <section class="card">
       <div class="md-table-wrap">
-        <table class="md-table">
+        <table class="tbl">
           <thead>
             <tr>
               <th scope="col">编号</th>
@@ -31,9 +27,9 @@
               <td><StatusTag kind="gear" :value="row.status" /></td>
               <td>
                 <div class="md-actions">
-                  <button class="md-btn" type="button" @click="openEdit(row)">编辑</button>
-                  <button class="md-btn" type="button" @click="showQr(row)">二维码</button>
-                  <button class="md-btn" type="button" @click="$router.push(`/gear/${row.id}`)">详情</button>
+                  <button class="btn tonal sm" type="button" @click="openEdit(row)">编辑</button>
+                  <button class="btn tonal sm" type="button" @click="showQr(row)">二维码</button>
+                  <button class="btn tonal sm" type="button" @click="$router.push(`/gear/${row.id}`)">详情</button>
                 </div>
               </td>
             </tr>
@@ -57,7 +53,7 @@
       <MdField v-model="form.description" label="说明" multiline :rows="2" />
       <div class="md-actions">
         <strong>配件</strong>
-        <button class="md-btn" type="button" @click="addAccessory">添加配件</button>
+        <button class="btn tonal sm" type="button" @click="addAccessory">添加配件</button>
       </div>
       <div v-for="(item, index) in form.accessories" :key="index" class="accessory-row">
         <label class="md-field">
@@ -79,7 +75,7 @@
             @input="item.expectedQuantity = Number($event.target.value)"
           />
         </label>
-        <button class="md-btn" type="button" @click="form.accessories.splice(index, 1)">删除</button>
+        <button class="btn tonal sm" type="button" @click="form.accessories.splice(index, 1)">删除</button>
       </div>
       <MdSelect
         v-if="editing && canChangeStatus"
@@ -88,8 +84,8 @@
         :options="statusOptions"
       />
       <template #actions>
-        <button class="md-btn" type="button" @click="editOpen = false">取消</button>
-        <button class="md-btn md-btn--filled" type="button" @click="save">保存</button>
+        <button class="btn tonal sm" type="button" @click="editOpen = false">取消</button>
+        <button class="btn filled" type="button" @click="save">保存</button>
       </template>
     </MdDialog>
 
@@ -98,7 +94,7 @@
         <div class="qr-box"><img v-if="qrUrl" :src="qrUrl" alt="器材二维码" /></div>
         <div>{{ qrGear.assetCode }} · {{ qrGear.name }}</div>
         <div class="mono">{{ qrGear.qrPayload }}</div>
-        <button class="md-btn md-btn--outlined" type="button" @click="copyQr">复制二维码内容</button>
+        <button class="btn text" type="button" @click="copyQr">复制二维码内容</button>
       </div>
     </MdDialog>
   </MainLayout>
@@ -108,6 +104,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import http from '../../api/http'
 import MainLayout from '../../layouts/MainLayout.vue'
+import PageHeader from '../../components/ui/PageHeader.vue'
 import StatusTag from '../../components/StatusTag.vue'
 import MdDialog from '../../components/ui/MdDialog.vue'
 import MdField from '../../components/ui/MdField.vue'
