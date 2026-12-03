@@ -196,8 +196,8 @@ svg.i.sm { width: 16px; height: 16px; }
   gap: 8px;
   height: 20px;
   padding: 0 18px 0 4px;
-  background: var(--lg-ink);
-  color: var(--lg-on-ink);
+  background: var(--lg-surface-highest);
+  color: var(--lg-on-surface);
   font: 500 var(--t-micro)/20px var(--f-mono);
   letter-spacing: .04em;
   clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
