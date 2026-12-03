@@ -731,7 +731,12 @@ select.lg-control, select.md-field__control {
 }
 @media (max-width: 839px) {
   html, body { overflow-x: clip; }
-  .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main"; max-width: 100%; }
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "top" "main";
+    max-width: 100%;
+  }
   .rail { display: none; }
   .today, .role { display: none; }
   .btn.mobile-logout { display: inline-flex; min-height: 44px; }
@@ -747,7 +752,7 @@ select.lg-control, select.md-field__control {
   .search, .search input { height: 44px; }
   .main {
     padding: var(--s4);
-    padding-bottom: calc(9.25rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
     border-top-left-radius: 0;
   }
   .btn, .md-btn, .lg-control, .md-field__control, .qty {
@@ -762,9 +767,17 @@ select.lg-control, select.md-field__control {
   .info > div { flex: 1 1 8rem; }
   .row, .md-actions, .eq .foot, .md-dialog__actions, .seg { flex-wrap: wrap; }
   .mono, .md-code { overflow-wrap: anywhere; }
+  .nav-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
   .nav-bar {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr));
+    display: flex;
+    flex-wrap: nowrap;
     position: fixed;
     left: 12px;
     right: 12px;
@@ -778,7 +791,8 @@ select.lg-control, select.md-field__control {
     border-radius: 26px;
     box-shadow: var(--e2);
   }
-  .nav-bar a {
+  .nav-bar a, .nav-bar .more {
+    flex: 1 1 0;
     min-width: 0;
     min-height: 48px;
     display: flex;
@@ -791,12 +805,13 @@ select.lg-control, select.md-field__control {
     padding: 6px 2px 4px;
     font-size: 11px;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.15;
     color: var(--lg-on-surface-variant);
     position: relative;
   }
-  .nav-bar a span { max-width: 100%; }
+  .nav-bar a span, .nav-bar .more span { max-width: 100%; white-space: nowrap; }
   .nav-bar a .bd {
+    position: absolute;
     top: 2px;
     right: 6px;
     min-width: 16px;
@@ -809,11 +824,14 @@ select.lg-control, select.md-field__control {
     padding: 0 4px;
     font-style: normal;
   }
-  .nav-bar a.router-link-active {
+  .nav-bar a.router-link-active,
+  .nav-bar .more.on,
+  .nav-bar .more[aria-expanded="true"] {
     background: var(--lg-surface-highest);
     color: var(--lg-on-surface);
   }
-  .nav-bar a.router-link-active::after {
+  .nav-bar a.router-link-active::after,
+  .nav-bar .more.on::after {
     content: "";
     width: 14px;
     height: 3px;
@@ -821,7 +839,32 @@ select.lg-control, select.md-field__control {
     border-radius: var(--r-full);
     background: var(--lg-signal);
   }
-  .md-snackbar, .toast { bottom: calc(8.75rem + env(safe-area-inset-bottom)); }
+  .nav-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 8px);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    background: var(--lg-surface-lowest);
+    border-radius: 20px;
+    box-shadow: var(--e2);
+  }
+  .nav-sheet a {
+    flex: none;
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .nav-sheet a .bd { position: static; margin-left: auto; }
+  .nav-sheet a::after { display: none; }
+  .md-snackbar, .toast { bottom: calc(6.25rem + env(safe-area-inset-bottom)); }
   .accessory-row { grid-template-columns: 1fr; }
   .demo { grid-template-columns: 1fr; }
   .hero, .login-story { min-height: 240px; padding: var(--s4); }

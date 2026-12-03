@@ -36,19 +36,38 @@
     <main id="content" class="main">
       <slot />
     </main>
+    <button v-if="moreOpen" class="nav-scrim" type="button" aria-label="关闭更多" @click="moreOpen = false" />
     <nav class="nav-bar" aria-label="主导航">
-      <router-link v-for="item in menus" :key="item.to" :to="item.to">
+      <div v-if="moreOpen" class="nav-sheet" role="menu">
+        <router-link v-for="item in phoneMore" :key="item.to" :to="item.to" role="menuitem" @click="moreOpen = false">
+          <AppIcon :name="item.icon" sm />
+          <span>{{ item.label }}</span>
+          <em v-if="item.badge && openReminders" class="bd">{{ openReminders }}</em>
+        </router-link>
+      </div>
+      <router-link v-for="item in phonePrimary" :key="item.to" :to="item.to">
         <AppIcon :name="item.icon" sm />
         <span>{{ item.label }}</span>
         <em v-if="item.badge && openReminders" class="bd">{{ openReminders }}</em>
       </router-link>
+      <button
+        v-if="phoneMore.length"
+        class="more"
+        :class="{ on: moreActive }"
+        type="button"
+        :aria-expanded="moreOpen"
+        @click="moreOpen = !moreOpen"
+      >
+        <AppIcon name="more" sm />
+        <span>更多</span>
+      </button>
     </nav>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import http from '../api/http'
 import AppIcon from '../components/ui/AppIcon.vue'
 import BrandMark from '../components/ui/BrandMark.vue'
@@ -58,8 +77,10 @@ import { weekday } from '../utils/date'
 import { roleLabel } from '../utils/labels'
 
 const auth = useAuthStore()
+const route = useRoute()
 const router = useRouter()
 const openReminders = ref(0)
+const moreOpen = ref(false)
 const today = new Date()
 const roleMark = { BORROWER: '借', STAFF: '员', ADMIN: '管' }
 
@@ -90,6 +111,14 @@ const menus = computed(() => {
     { to: '/my-requests', label: '我的借用', icon: 'list' },
     { to: '/reminders', label: '逾期提醒', icon: 'bell', badge: true }
   ]
+})
+
+const phonePrimary = computed(() => (menus.value.length > 4 ? menus.value.slice(0, 4) : menus.value))
+const phoneMore = computed(() => (menus.value.length > 4 ? menus.value.slice(4) : []))
+const moreActive = computed(() => phoneMore.value.some((item) => route.path === item.to))
+
+watch(() => route.path, () => {
+  moreOpen.value = false
 })
 
 onMounted(async () => {
