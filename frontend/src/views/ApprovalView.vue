@@ -4,7 +4,7 @@
       <InfoBar :items="[{ label: '待办 // TODO', value: `${rows.length} 项`, signal: rows.length > 0 }]" />
     </PageHeader>
     <section class="card">
-      <table class="tbl">
+      <table class="tbl tbl-stack">
         <thead>
           <tr>
             <th scope="col">单号</th>
@@ -17,12 +17,12 @@
         </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td class="mono">{{ row.requestNo }}</td>
-            <td class="nm">{{ row.borrowerName }}</td>
-            <td>{{ row.gearName }}</td>
-            <td>{{ row.purpose }}</td>
-            <td><DateText :value="row.expectedReturnAt" with-time /></td>
-            <td>
+            <td data-label="单号" class="mono">{{ row.requestNo }}</td>
+            <td data-label="借用人" class="nm">{{ row.borrowerName }}</td>
+            <td data-label="器材">{{ row.gearName }}</td>
+            <td data-label="用途">{{ row.purpose }}</td>
+            <td data-label="预计归还"><DateText :value="row.expectedReturnAt" with-time /></td>
+            <td data-label="操作" class="tbl-act">
               <div class="row">
                 <button class="btn filled sm" type="button" @click="approve(row)">通过</button>
                 <button class="btn danger sm" type="button" @click="openReject(row)">驳回</button>

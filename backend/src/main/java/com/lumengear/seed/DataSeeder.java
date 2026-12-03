@@ -10,6 +10,7 @@ import com.lumengear.repo.GearItemRepository;
 import com.lumengear.repo.UserAccountRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,15 +24,28 @@ public class DataSeeder implements ApplicationRunner {
     private final UserAccountRepository users;
     private final GearItemRepository gearItems;
     private final PasswordEncoder passwordEncoder;
+    private final boolean seedDemo;
+    private final String initialAdminPassword;
 
-    public DataSeeder(UserAccountRepository users, GearItemRepository gearItems, PasswordEncoder passwordEncoder) {
+    public DataSeeder(
+            UserAccountRepository users,
+            GearItemRepository gearItems,
+            PasswordEncoder passwordEncoder,
+            @Value("${lumengear.seed.demo:true}") boolean seedDemo,
+            @Value("${lumengear.seed.initial-admin-password:}") String initialAdminPassword) {
         this.users = users;
         this.gearItems = gearItems;
         this.passwordEncoder = passwordEncoder;
+        this.seedDemo = seedDemo;
+        this.initialAdminPassword = initialAdminPassword == null ? "" : initialAdminPassword.trim();
     }
 
     @Override
     public void run(ApplicationArguments args) {
+        if (!seedDemo) {
+            seedProductionAdmin();
+            return;
+        }
         if (!users.existsByUsername("admin")) {
             user("admin", "admin123", "陈予", Role.ADMIN, "13800000001");
             user("staff", "staff123", "周衡", Role.STAFF, "13800000002");
@@ -56,6 +70,18 @@ public class DataSeeder implements ApplicationRunner {
                     accessory(AccessoryType.MEMORY_CARD, "128GB SD 存储卡", 1));
             log.info("Seeded gear LG-CAM-001, LG-CAM-002, LG-CAM-003");
         }
+    }
+
+    private void seedProductionAdmin() {
+        if (users.count() > 0) {
+            return;
+        }
+        if (initialAdminPassword.length() < 8) {
+            throw new IllegalStateException(
+                    "生产模式空库启动必须设置环境变量 INITIAL_ADMIN_PASSWORD（至少 8 位），用于创建初始管理员账号 admin");
+        }
+        user("admin", initialAdminPassword, "系统管理员", Role.ADMIN, "");
+        log.info("Production bootstrap: created initial admin account (username=admin)");
     }
 
     private void user(String username, String password, String name, Role role, String phone) {

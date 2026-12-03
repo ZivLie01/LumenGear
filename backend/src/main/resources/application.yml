@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
 
 spring:
   application:
@@ -25,6 +25,9 @@ lumengear:
   jwt:
     secret: ${JWT_SECRET:lumengear-dev-secret-change-before-any-real-use-2026}
     expiration-hours: 12
+  seed:
+    demo: true
+    initial-admin-password: ${INITIAL_ADMIN_PASSWORD:}
 
 logging:
   level:

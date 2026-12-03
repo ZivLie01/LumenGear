@@ -25,7 +25,7 @@
         <i style="left: 28%; width: 26px; height: 70px" />
         <i style="left: 62%; width: 150px; height: 44px; border-radius: 30px 30px 0 0" />
       </div>
-      <div class="info" style="position: absolute; left: 48px; bottom: 176px; z-index: 3; width: calc(100% - 96px)">
+      <div class="info hero-today">
         <div>
           <small>今日 // TODAY</small>
           <b><DateText :value="today" /> {{ weekday(today) }}</b>
@@ -42,13 +42,15 @@
         <button class="btn filled lg block" type="submit" :disabled="loading">
           {{ loading ? '正在登录' : '登录' }}
         </button>
-        <div class="xs muted" style="font-family: var(--f-mono)">// 演示账号</div>
-        <div class="demo">
-          <button v-for="item in demos" :key="item.username" type="button" @click="fill(item)">
-            <strong>{{ item.title }}</strong>
-            <span class="mono">{{ item.username }}</span>
-          </button>
-        </div>
+        <template v-if="showDemo">
+          <div class="xs muted" style="font-family: var(--f-mono)">// 演示账号</div>
+          <div class="demo">
+            <button v-for="item in demos" :key="item.username" type="button" @click="fill(item)">
+              <strong>{{ item.title }}</strong>
+              <span class="mono">{{ item.username }}</span>
+            </button>
+          </div>
+        </template>
       </form>
     </section>
   </div>
@@ -65,6 +67,7 @@ import MdField from '../components/ui/MdField.vue'
 import { homePath, useAuthStore } from '../stores/auth'
 import { weekday } from '../utils/date'
 
+const showDemo = import.meta.env.VITE_SHOW_DEMO !== 'false'
 const steps = ['申请', '审批', '扫码领用', '扫码归还', '逾期提醒', '损坏登记']
 const demos = [
   { title: '借用人', username: 'borrower', password: 'borrower123' },
@@ -73,7 +76,10 @@ const demos = [
 ]
 const today = new Date()
 
-const form = reactive({ username: 'borrower', password: 'borrower123' })
+const form = reactive({
+  username: showDemo ? 'borrower' : '',
+  password: showDemo ? 'borrower123' : ''
+})
 const loading = ref(false)
 const router = useRouter()
 const auth = useAuthStore()

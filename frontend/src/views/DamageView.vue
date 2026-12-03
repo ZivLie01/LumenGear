@@ -4,7 +4,7 @@
       <button class="btn filled" type="button" @click="open = true">登记损坏</button>
     </PageHeader>
     <section class="card">
-      <table class="tbl">
+      <table class="tbl tbl-stack">
         <thead>
           <tr>
             <th scope="col">单号</th>
@@ -18,13 +18,13 @@
         </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.id">
-            <td><button class="btn text" type="button" @click="$router.push(`/requests/${row.requestId}`)">{{ row.requestNo }}</button></td>
-            <td class="mono">{{ row.assetCode }}</td>
-            <td>{{ row.gearName }}</td>
-            <td>{{ severityLabel[row.severity] }}</td>
-            <td>{{ row.description }}</td>
-            <td>{{ row.reporterName }}</td>
-            <td><DateText :value="row.createdAt" with-time /></td>
+            <td data-label="单号"><button class="btn text" type="button" @click="$router.push(`/requests/${row.requestId}`)">{{ row.requestNo }}</button></td>
+            <td data-label="编号" class="mono">{{ row.assetCode }}</td>
+            <td data-label="器材">{{ row.gearName }}</td>
+            <td data-label="程度">{{ severityLabel[row.severity] }}</td>
+            <td data-label="说明">{{ row.description }}</td>
+            <td data-label="登记人">{{ row.reporterName }}</td>
+            <td data-label="时间"><DateText :value="row.createdAt" with-time /></td>
           </tr>
         </tbody>
       </table>

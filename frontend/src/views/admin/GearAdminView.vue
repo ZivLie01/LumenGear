@@ -5,7 +5,7 @@
     </PageHeader>
     <section class="card">
       <div class="md-table-wrap">
-        <table class="tbl">
+        <table class="tbl tbl-stack">
           <thead>
             <tr>
               <th scope="col">编号</th>
@@ -19,13 +19,13 @@
           </thead>
           <tbody>
             <tr v-for="row in rows" :key="row.id">
-              <td>{{ row.assetCode }}</td>
-              <td>{{ row.name }}</td>
-              <td>{{ row.category }}</td>
-              <td>{{ row.location }}</td>
-              <td>{{ row.accessories.length }}</td>
-              <td><StatusTag kind="gear" :value="row.status" /></td>
-              <td>
+              <td data-label="编号" class="mono">{{ row.assetCode }}</td>
+              <td data-label="名称" class="nm">{{ row.name }}</td>
+              <td data-label="分类">{{ row.category }}</td>
+              <td data-label="位置">{{ row.location }}</td>
+              <td data-label="配件" class="num">{{ row.accessories.length }}</td>
+              <td data-label="状态"><StatusTag kind="gear" :value="row.status" /></td>
+              <td data-label="操作" class="tbl-act">
                 <div class="md-actions">
                   <button class="btn tonal sm" type="button" @click="openEdit(row)">编辑</button>
                   <button class="btn tonal sm" type="button" @click="showQr(row)">二维码</button>

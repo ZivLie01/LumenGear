@@ -6,7 +6,7 @@
       </button>
     </PageHeader>
     <section class="card">
-      <table class="tbl">
+      <table class="tbl tbl-stack">
         <thead>
           <tr>
             <th scope="col">单号</th>
@@ -19,12 +19,12 @@
         </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.id" :class="{ warn: row.status === 'OPEN' }">
-            <td><button class="btn text" type="button" @click="$router.push(`/requests/${row.requestId}`)">{{ row.requestNo }}</button></td>
-            <td>{{ row.borrowerName }}</td>
-            <td>{{ row.gearName }}</td>
-            <td>{{ formatProseDates(row.message) }}</td>
-            <td><StatusChip kind="reminder" :status="row.status" /></td>
-            <td>
+            <td data-label="单号"><button class="btn text" type="button" @click="$router.push(`/requests/${row.requestId}`)">{{ row.requestNo }}</button></td>
+            <td data-label="借用人">{{ row.borrowerName }}</td>
+            <td data-label="器材">{{ row.gearName }}</td>
+            <td data-label="提醒">{{ formatProseDates(row.message) }}</td>
+            <td data-label="状态"><StatusChip kind="reminder" :status="row.status" /></td>
+            <td data-label="操作" class="tbl-act">
               <button
                 v-if="row.status === 'OPEN' && (auth.role === 'BORROWER' || auth.role === 'STAFF')"
                 class="btn tonal sm"
