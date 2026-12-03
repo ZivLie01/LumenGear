@@ -14,6 +14,9 @@
   --lg-outline-variant:#CCC5C3;
   --lg-ink:#332F2F;            /* 主按钮 / 信息条 / 选中态 */
   --lg-on-ink:#F7EFED;
+  /* 标志固定为深色底板 + 浅色光圈。不跟随 --lg-ink：暗色里 ink 会翻成浅色。 */
+  --lg-mark:#332F2F;
+  --lg-on-mark:#F7EFED;
   --lg-accent-brown:#715952;   /* 暖石墨 primary，只用于图标和链接 */
   --lg-signal:#FED121;         /* 信号黄：终末地/未许之地商店采样 */
   --lg-on-signal:#231B00;
@@ -24,9 +27,10 @@
   --lg-navy:#263957;
   /* ---- 字体 ---- */
   --f-sans:"Noto Sans SC","Noto Sans CJK SC","HarmonyOS Sans SC","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
-  --f-num:"Barlow Semi Condensed","Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
-  --f-cond:"Barlow Condensed","Bahnschrift Condensed","Arial Narrow",sans-serif;
-  --f-mono:"JetBrains Mono","Cascadia Mono","Consolas",ui-monospace,monospace;
+  /* 拉丁字体没有汉字。缺字先用已打包的 Noto Sans SC，避免落到系统黑体或宋体。 */
+  --f-num:"Barlow Semi Condensed","Noto Sans SC","Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --f-cond:"Barlow Condensed","Noto Sans SC","Bahnschrift Condensed","Arial Narrow",sans-serif;
+  --f-mono:"JetBrains Mono","Noto Sans SC","Cascadia Mono","Consolas",ui-monospace,monospace;
   /* ---- 字号（比 v0.1 小一档，正文 14）---- */
   --t-display:40px; --t-h1:22px; --t-h2:16px; --t-h3:14px;
   --t-body:14px; --t-small:13px; --t-label:12px; --t-micro:11px;
@@ -58,6 +62,8 @@
   --lg-outline-variant:#4A4645;
   --lg-ink:#E9E1DF;
   --lg-on-ink:#1E1B1A;
+  --lg-mark:var(--lg-surface-highest);
+  --lg-on-mark:var(--lg-on-surface);
   --lg-accent-brown:#E0C0B7;
   --lg-teal-c:#254D50; --lg-on-teal-c:#C0EAEE; --lg-teal:#A5CED2; --lg-on-teal:#09363A;
   --lg-ochre-c:#5F4102; --lg-on-ochre-c:#FFDEAC; --lg-ochre:#ECC078;

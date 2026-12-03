@@ -75,8 +75,11 @@ svg.i.sm { width: 16px; height: 16px; }
   top: 0;
   z-index: 5;
 }
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--lg-ink); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--lg-on-surface); }
 .mark { width: 28px; height: 28px; flex: none; }
+.mark-plate { fill: var(--lg-mark); }
+.mark-ring { fill: none; stroke: var(--lg-on-mark); stroke-width: 1.8; }
+.mark-dot { fill: var(--lg-on-mark); }
 .brand b { font-family: var(--f-num); font-weight: 700; font-size: 17px; letter-spacing: .04em; color: var(--lg-on-surface); }
 .brand small { display: block; font-size: 10px; letter-spacing: .08em; color: var(--lg-on-surface-variant); line-height: 1; margin-top: 2px; }
 .search {

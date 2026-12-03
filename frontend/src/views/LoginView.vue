@@ -1,7 +1,7 @@
 <template>
   <div class="login paper">
     <section class="hero">
-      <div class="row" style="gap: 10px; z-index: 3; color: var(--lg-ink)">
+      <div class="row" style="gap: 10px; z-index: 3; color: #09363A">
         <BrandMark />
         <div>
           <b class="num" style="font-size: 18px; letter-spacing: .05em; color: #09363A">LumenGear</b>
