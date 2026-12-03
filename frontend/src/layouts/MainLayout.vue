@@ -16,6 +16,16 @@
         <b><DateText :value="today" /></b>
         <span>{{ weekday(today) }}</span>
       </div>
+      <button
+        class="theme-btn"
+        type="button"
+        :aria-label="isDarkTheme ? '切换到浅色模式' : '切换到深色模式'"
+        :title="isDarkTheme ? '切换到浅色模式' : '切换到深色模式'"
+        @click="toggleTheme"
+      >
+        <AppIcon :name="isDarkTheme ? 'sun' : 'moon'" sm />
+        <span class="theme-btn__label">{{ isDarkTheme ? '浅色' : '深色' }}</span>
+      </button>
       <div class="role"><i>{{ roleMark[auth.role] || '用' }}</i>{{ roleLabel[auth.role] }} · {{ auth.user?.displayName }}</div>
       <button class="btn tonal sm mobile-logout" type="button" @click="logout">退出</button>
     </header>
@@ -109,6 +119,7 @@ import DateText from '../components/ui/DateText.vue'
 import { useAuthStore } from '../stores/auth'
 import { weekday } from '../utils/date'
 import { roleLabel } from '../utils/labels'
+import { isDarkTheme, toggleTheme } from '../utils/theme'
 
 const auth = useAuthStore()
 const route = useRoute()

@@ -10,7 +10,7 @@
             <path d="M0 8V0h8M92 0h8v8M100 92v8h-8M8 100H0v-8" fill="none" stroke="currentColor" stroke-width="1.4" />
           </svg>
           <StatusChip kind="gear" :status="gear.status" />
-          <GearArt class="hero-art" :category="gear.category" :name="gear.name" />
+          <GearArt class="hero-art" :category="gear.category" :name="gear.name" interactive />
           <span class="code">{{ gear.assetCode }}</span>
         </div>
         <InfoBar :items="facts" />

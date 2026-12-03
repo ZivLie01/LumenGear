@@ -19,6 +19,9 @@ public interface GearItemRepository extends JpaRepository<GearItem, Long> {
     long countByStatus(GearStatus status);
 
     @EntityGraph(attributePaths = "accessories")
+    Optional<GearItem> findByAssetCode(String assetCode);
+
+    @EntityGraph(attributePaths = "accessories")
     @Query("select g from GearItem g order by g.assetCode asc")
     List<GearItem> findAllWithAccessories();
 
