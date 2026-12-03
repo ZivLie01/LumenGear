@@ -26,16 +26,16 @@
         </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.id" :class="{ warn: row.status === 'OVERDUE' }">
-            <td class="mono">{{ row.requestNo }}</td>
-            <td class="mono">{{ row.assetCode }}</td>
-            <td class="nm">{{ row.gearName }}</td>
-            <td v-if="auth.role !== 'BORROWER'">{{ row.borrowerName }}</td>
-            <td>
+            <td class="mono" data-label="单号">{{ row.requestNo }}</td>
+            <td class="mono" data-label="编号">{{ row.assetCode }}</td>
+            <td class="nm" data-label="器材">{{ row.gearName }}</td>
+            <td v-if="auth.role !== 'BORROWER'" data-label="借用人">{{ row.borrowerName }}</td>
+            <td data-label="预计归还">
               <DateText :value="row.expectedReturnAt" with-time />
               <div v-if="row.status === 'OVERDUE' && overdueDayCount(row.expectedReturnAt)" class="xs">逾期 {{ overdueDayCount(row.expectedReturnAt) }} 天</div>
             </td>
-            <td><StatusChip :status="row.status" /></td>
-            <td><button class="btn text" type="button" @click="$router.push(`/requests/${row.id}`)">查看</button></td>
+            <td data-label="状态"><StatusChip :status="row.status" /></td>
+            <td data-label="操作"><button class="btn text" type="button" @click="$router.push(`/requests/${row.id}`)">查看</button></td>
           </tr>
         </tbody>
       </table>

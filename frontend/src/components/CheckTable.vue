@@ -12,11 +12,11 @@
       </thead>
       <tbody>
         <tr v-for="row in rows" :key="row.accessoryId || row.accessoryName" :class="{ warn: row.matched === false }">
-          <td>{{ accessoryTypeLabel[row.accessoryType] }}</td>
-          <td>{{ row.accessoryName }}</td>
-          <td class="num">{{ row.expectedQuantity }}</td>
-          <td class="num">{{ row.actualQuantity }}</td>
-          <td>{{ row.matched ? '一致' : '不符' }}</td>
+          <td data-label="类型">{{ accessoryTypeLabel[row.accessoryType] }}</td>
+          <td data-label="配件">{{ row.accessoryName }}</td>
+          <td class="num" data-label="应有">{{ row.expectedQuantity }}</td>
+          <td class="num" data-label="实点">{{ row.actualQuantity }}</td>
+          <td data-label="结果">{{ row.matched ? '一致' : '不符' }}</td>
         </tr>
       </tbody>
     </table>

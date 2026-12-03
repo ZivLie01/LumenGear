@@ -13,7 +13,7 @@
 
   <groupId>com.lumengear</groupId>
   <artifactId>lumengear-backend</artifactId>
-  <version>0.1.0</version>
+  <version>0.4.0</version>
   <name>LumenGear</name>
   <description>拾光影像器材扫码借还系统</description>
 

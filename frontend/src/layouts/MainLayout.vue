@@ -37,7 +37,11 @@
       <slot />
     </main>
     <nav class="nav-bar" aria-label="主导航">
-      <router-link v-for="item in menus" :key="item.to" :to="item.to">{{ item.label }}</router-link>
+      <router-link v-for="item in menus" :key="item.to" :to="item.to">
+        <AppIcon :name="item.icon" sm />
+        <span>{{ item.label }}</span>
+        <em v-if="item.badge && openReminders" class="bd">{{ openReminders }}</em>
+      </router-link>
     </nav>
   </div>
 </template>

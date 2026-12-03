@@ -18,12 +18,12 @@
           </thead>
           <tbody>
             <tr v-for="row in rows" :key="row.id">
-              <td>{{ row.username }}</td>
-              <td>{{ row.displayName }}</td>
-              <td>{{ roleLabel[row.role] }}</td>
-              <td>{{ row.phone }}</td>
-              <td>{{ row.enabled ? '启用' : '停用' }}</td>
-              <td><button class="btn tonal sm" type="button" @click="openEdit(row)">编辑</button></td>
+              <td data-label="用户名">{{ row.username }}</td>
+              <td data-label="姓名">{{ row.displayName }}</td>
+              <td data-label="角色">{{ roleLabel[row.role] }}</td>
+              <td data-label="电话">{{ row.phone }}</td>
+              <td data-label="状态">{{ row.enabled ? '启用' : '停用' }}</td>
+              <td data-label="操作"><button class="btn tonal sm" type="button" @click="openEdit(row)">编辑</button></td>
             </tr>
           </tbody>
         </table>

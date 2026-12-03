@@ -33,9 +33,9 @@
           </thead>
           <tbody>
             <tr v-for="row in queue" :key="row.id">
-              <td><button class="btn text" type="button" @click="useRequest(row)">{{ row.requestNo }}</button></td>
-              <td>{{ row.borrowerName }}</td>
-              <td>{{ row.gearName }}</td>
+              <td data-label="单号"><button class="btn text" type="button" @click="useRequest(row)">{{ row.requestNo }}</button></td>
+              <td data-label="借用人">{{ row.borrowerName }}</td>
+              <td data-label="器材">{{ row.gearName }}</td>
             </tr>
           </tbody>
         </table>

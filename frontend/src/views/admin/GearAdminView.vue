@@ -19,13 +19,13 @@
           </thead>
           <tbody>
             <tr v-for="row in rows" :key="row.id">
-              <td>{{ row.assetCode }}</td>
-              <td>{{ row.name }}</td>
-              <td>{{ row.category }}</td>
-              <td>{{ row.location }}</td>
-              <td>{{ row.accessories.length }}</td>
-              <td><StatusTag kind="gear" :value="row.status" /></td>
-              <td>
+              <td data-label="编号">{{ row.assetCode }}</td>
+              <td data-label="名称">{{ row.name }}</td>
+              <td data-label="分类">{{ row.category }}</td>
+              <td data-label="位置">{{ row.location }}</td>
+              <td data-label="配件">{{ row.accessories.length }}</td>
+              <td data-label="状态"><StatusTag kind="gear" :value="row.status" /></td>
+              <td data-label="操作">
                 <div class="md-actions">
                   <button class="btn tonal sm" type="button" @click="openEdit(row)">编辑</button>
                   <button class="btn tonal sm" type="button" @click="showQr(row)">二维码</button>

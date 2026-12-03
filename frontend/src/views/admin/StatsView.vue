@@ -27,8 +27,8 @@
           </thead>
           <tbody>
             <tr v-for="row in gearRows" :key="row.status">
-              <td><StatusChip kind="gear" :status="row.status" /></td>
-              <td class="num">{{ row.count }}</td>
+              <td data-label="状态"><StatusChip kind="gear" :status="row.status" /></td>
+              <td class="num" data-label="数量">{{ row.count }}</td>
             </tr>
           </tbody>
         </table>
@@ -44,8 +44,8 @@
           </thead>
           <tbody>
             <tr v-for="row in requestRows" :key="row.status" :class="{ warn: row.status === 'OVERDUE' && row.count }">
-              <td><StatusChip :status="row.status" /></td>
-              <td class="num">{{ row.count }}</td>
+              <td data-label="状态"><StatusChip :status="row.status" /></td>
+              <td class="num" data-label="数量">{{ row.count }}</td>
             </tr>
           </tbody>
         </table>

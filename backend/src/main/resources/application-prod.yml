@@ -1,0 +1,17 @@
+# 生产配置。密钥和数据库口令只从环境变量读取，这里不写默认值。
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+lumengear:
+  jwt:
+    secret: ${JWT_SECRET}
+  bootstrap:
+    admin-username: ${INITIAL_ADMIN_USERNAME:admin}
+    admin-password: ${INITIAL_ADMIN_PASSWORD:}
+    admin-name: ${INITIAL_ADMIN_NAME:管理员}
