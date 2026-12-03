@@ -27,21 +27,23 @@
   --lg-cream:#ECE6C5;   --lg-on-cream:#3F3C21;
   --lg-crimson:#B32636; --lg-on-crimson:#FFFFFF; --lg-crimson-c:#FFDAD9; --lg-on-crimson-c:#680014;
   --lg-navy:#263957;
-  /* ---- 字体规范（v0.4.1 方案 A：D-DIN + Maple Mono + Noto Sans SC）---- */
-  --f-sans:"Noto Sans SC","Noto Sans CJK SC","Sarasa UI SC","HarmonyOS Sans SC","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
-  --f-num:"D-DIN","Noto Sans SC","Noto Sans CJK SC","DIN Alternate","Segoe UI",sans-serif;
-  --f-cond:"D-DIN Condensed","D-DIN","Noto Sans SC","Noto Sans CJK SC","Arial Narrow",sans-serif;
-  --f-mono:"Maple Mono","Noto Sans SC","Noto Sans CJK SC","Cascadia Mono","Consolas",ui-monospace,monospace;
-  /* ---- 9 级字阶与行高规范（全站统一，最小字号 11px）---- */
+  /* ---- 字体规范（v0.4.2：得意黑标题 + 未来荧黑正文 + Maple Mono CN 标签编号 + D-DIN 数字）----
+     GB2312 以外的生僻字统一回退到已打包的 Noto Sans SC，再回退系统字体。 */
+  --f-display:"LG Smiley Sans","LG Glow Sans","Noto Sans SC","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --f-sans:"LG Glow Sans","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+  --f-num:"D-DIN","LG Glow Sans","Noto Sans SC","DIN Alternate","Segoe UI",sans-serif;
+  --f-cond:"D-DIN Condensed","D-DIN","LG Glow Sans","Noto Sans SC","Arial Narrow",sans-serif;
+  --f-mono:"LG Maple Mono CN","Noto Sans SC","Cascadia Mono","Consolas",ui-monospace,monospace;
+  /* ---- 9 级字阶与行高规范（全站统一，最小中文字号 12px）---- */
   --t-hero:42px;    --lh-hero:1.18;
   --t-display:40px; --lh-display:1.0;
   --t-h1:22px;      --lh-h1:1.25;
   --t-h2:16px;      --lh-h2:1.35;
   --t-h3:14px;      --lh-h3:1.4;
   --t-body:14px;    --lh-body:1.5;
-  --t-small:13px;   --lh-small:1.4;
-  --t-label:12px;   --lh-label:1.2;
-  --t-micro:11px;   --lh-micro:1.2;
+  --t-small:13.5px; --lh-small:1.45;
+  --t-label:12.5px; --lh-label:1.25;
+  --t-micro:12px;   --lh-micro:1.25;
   /* ---- 间距 4pt 栅格 ---- */
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
   /* ---- 圆角 ---- */

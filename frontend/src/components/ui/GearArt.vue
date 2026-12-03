@@ -1,5 +1,15 @@
 <template>
-  <svg class="art" viewBox="0 0 120 90" aria-hidden="true">
+  <div
+    v-if="!fallback"
+    class="art-diorama-wrap"
+    :class="{ 'is-hero': interactive }"
+    :style="tiltStyle"
+    @pointermove="onPointerMove"
+    @pointerleave="onPointerLeave"
+  >
+    <img class="art art-diorama" :src="iconSrc" alt="" decoding="async" @error="fallback = true" />
+  </div>
+  <svg v-else class="art" viewBox="0 0 120 90" aria-hidden="true">
     <template v-if="kind === 'lens'">
       <rect x="18" y="34" width="14" height="22" rx="3" fill="#7C7674" />
       <rect x="30" y="26" width="52" height="40" rx="5" fill="#3d3736" />
@@ -41,20 +51,60 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import cameraIcon from '../../assets/gear-icons/camera.webp'
+import gimbalIcon from '../../assets/gear-icons/gimbal.webp'
+import lensIcon from '../../assets/gear-icons/lens.webp'
+import lightIcon from '../../assets/gear-icons/light.webp'
+import micIcon from '../../assets/gear-icons/mic.webp'
+import tripodIcon from '../../assets/gear-icons/tripod.webp'
+import { gearCategoryKind } from '../../utils/gearCategory'
+
+const ICONS = {
+  camera: cameraIcon,
+  lens: lensIcon,
+  light: lightIcon,
+  gimbal: gimbalIcon,
+  mic: micIcon,
+  tripod: tripodIcon
+}
 
 const props = defineProps({
   category: { type: String, default: '' },
-  name: { type: String, default: '' }
+  name: { type: String, default: '' },
+  interactive: { type: Boolean, default: false }
 })
 
-const kind = computed(() => {
-  const text = `${props.category} ${props.name}`
-  if (/镜/.test(text)) return 'lens'
-  if (/灯|闪光|常亮/.test(text)) return 'light'
-  if (/麦|收音/.test(text)) return 'mic'
-  if (/脚架|三脚|支架/.test(text)) return 'tripod'
-  if (/稳定|云台/.test(text)) return 'gimbal'
-  return 'camera'
+const kind = computed(() => gearCategoryKind(props))
+const iconSrc = computed(() => ICONS[kind.value] || cameraIcon)
+const fallback = ref(false)
+const rx = ref(0)
+const ry = ref(0)
+
+const tiltStyle = computed(() => {
+  if (!props.interactive || (!rx.value && !ry.value)) return undefined
+  return {
+    '--rx': `${rx.value.toFixed(2)}deg`,
+    '--ry': `${ry.value.toFixed(2)}deg`
+  }
+})
+
+function onPointerMove(e) {
+  if (!props.interactive) return
+  const rect = e.currentTarget.getBoundingClientRect()
+  if (!rect.width || !rect.height) return
+  const nx = (e.clientX - rect.left) / rect.width - 0.5
+  const ny = (e.clientY - rect.top) / rect.height - 0.5
+  rx.value = -ny * 10
+  ry.value = nx * 12
+}
+
+function onPointerLeave() {
+  rx.value = 0
+  ry.value = 0
+}
+
+watch(kind, () => {
+  fallback.value = false
 })
 </script>

@@ -20,6 +20,8 @@ const icons = {
   arrow: '<path d="M5 12h14M13.5 6.5L19 12l-5.5 5.5"/>',
   tick: '<path d="M5.5 12.5l4.2 4.2 8.8-9.4"/>',
   cross: '<path d="M7 7l10 10M17 7L7 17"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.8 12H5M19 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>',
+  moon: '<path d="M20.2 14.5A8.2 8.2 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7z"/>',
   more: '<circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"/>'
 }
 
