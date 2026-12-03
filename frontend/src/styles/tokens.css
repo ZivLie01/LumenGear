@@ -15,6 +15,11 @@
   --lg-ink:#332F2F;            /* 主按钮 / 信息条 / 选中态 */
   --lg-on-ink:#F7EFED;
   --lg-accent-brown:#715952;   /* 暖石墨 primary，只用于图标和链接 */
+  --lg-mark-bg:#262221;        /* 标志独立底板：深浅色都保持深底浅孔 */
+  --lg-mark-fg:#F7EFED;
+  --lg-strip-bg:#E9E1DF;       /* 标题晶片：浅色暖灰底配深字 */
+  --lg-strip-fg:#1E1B1A;
+  --lg-dock-bg:#FFFFFF;        /* 手机端悬浮底栏：最浅表面色 */
   --lg-signal:#FED121;         /* 信号黄：终末地/未许之地商店采样 */
   --lg-on-signal:#231B00;
   --lg-teal-c:#C0EAEE;  --lg-on-teal-c:#184145;  --lg-teal:#3D6569;  --lg-on-teal:#FFFFFF; --lg-teal-deco:#8EB5B9;
@@ -22,14 +27,21 @@
   --lg-cream:#ECE6C5;   --lg-on-cream:#3F3C21;
   --lg-crimson:#B32636; --lg-on-crimson:#FFFFFF; --lg-crimson-c:#FFDAD9; --lg-on-crimson-c:#680014;
   --lg-navy:#263957;
-  /* ---- 字体 ---- */
-  --f-sans:"Noto Sans SC","Noto Sans CJK SC","HarmonyOS Sans SC","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
-  --f-num:"Barlow Semi Condensed","Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
-  --f-cond:"Barlow Condensed","Bahnschrift Condensed","Arial Narrow",sans-serif;
-  --f-mono:"JetBrains Mono","Cascadia Mono","Consolas",ui-monospace,monospace;
-  /* ---- 字号（比 v0.1 小一档，正文 14）---- */
-  --t-display:40px; --t-h1:22px; --t-h2:16px; --t-h3:14px;
-  --t-body:14px; --t-small:13px; --t-label:12px; --t-micro:11px;
+  /* ---- 字体规范（v0.4.1 方案 A：D-DIN + Maple Mono + Noto Sans SC）---- */
+  --f-sans:"Noto Sans SC","Noto Sans CJK SC","Sarasa UI SC","HarmonyOS Sans SC","Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;
+  --f-num:"D-DIN","Noto Sans SC","Noto Sans CJK SC","DIN Alternate","Segoe UI",sans-serif;
+  --f-cond:"D-DIN Condensed","D-DIN","Noto Sans SC","Noto Sans CJK SC","Arial Narrow",sans-serif;
+  --f-mono:"Maple Mono","Noto Sans SC","Noto Sans CJK SC","Cascadia Mono","Consolas",ui-monospace,monospace;
+  /* ---- 9 级字阶与行高规范（全站统一，最小字号 11px）---- */
+  --t-hero:42px;    --lh-hero:1.18;
+  --t-display:40px; --lh-display:1.0;
+  --t-h1:22px;      --lh-h1:1.25;
+  --t-h2:16px;      --lh-h2:1.35;
+  --t-h3:14px;      --lh-h3:1.4;
+  --t-body:14px;    --lh-body:1.5;
+  --t-small:13px;   --lh-small:1.4;
+  --t-label:12px;   --lh-label:1.2;
+  --t-micro:11px;   --lh-micro:1.2;
   /* ---- 间距 4pt 栅格 ---- */
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
   /* ---- 圆角 ---- */
@@ -59,6 +71,11 @@
   --lg-ink:#E9E1DF;
   --lg-on-ink:#1E1B1A;
   --lg-accent-brown:#E0C0B7;
+  --lg-mark-bg:#2A2625;
+  --lg-mark-fg:#F7EFED;
+  --lg-strip-bg:#383433;
+  --lg-strip-fg:#E9E1DF;
+  --lg-dock-bg:#2D2928;
   --lg-teal-c:#254D50; --lg-on-teal-c:#C0EAEE; --lg-teal:#A5CED2; --lg-on-teal:#09363A;
   --lg-ochre-c:#5F4102; --lg-on-ochre-c:#FFDEAC; --lg-ochre:#ECC078;
   --lg-crimson:#FFB3B2; --lg-on-crimson:#680014; --lg-crimson-c:#910621; --lg-on-crimson-c:#FFDAD9;

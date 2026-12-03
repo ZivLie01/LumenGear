@@ -19,7 +19,8 @@ const icons = {
   back: '<path d="M15 6l-6 6 6 6"/>',
   arrow: '<path d="M5 12h14M13.5 6.5L19 12l-5.5 5.5"/>',
   tick: '<path d="M5.5 12.5l4.2 4.2 8.8-9.4"/>',
-  cross: '<path d="M7 7l10 10M17 7L7 17"/>'
+  cross: '<path d="M7 7l10 10M17 7L7 17"/>',
+  more: '<circle cx="5.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.5" fill="currentColor" stroke="none"/>'
 }
 
 const props = defineProps({

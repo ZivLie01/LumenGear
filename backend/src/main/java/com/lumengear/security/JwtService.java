@@ -20,6 +20,9 @@ public class JwtService {
     public JwtService(
             @Value("${lumengear.jwt.secret}") String secret,
             @Value("${lumengear.jwt.expiration-hours}") long expirationHours) {
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT_SECRET 长度至少需要 32 个字节");
+        }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expirationHours = expirationHours;
     }

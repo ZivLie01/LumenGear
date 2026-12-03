@@ -1,0 +1,32 @@
+/* LumenGear v0.4.1 离线工业数字字体：D-DIN & D-DIN Condensed (SIL OFL 1.1) */
+@font-face {
+  font-family: "D-DIN";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/D-DIN.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "D-DIN";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/D-DIN-Bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "D-DIN Condensed";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/D-DINCondensed.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "D-DIN Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/D-DINCondensed-Bold.woff2") format("woff2");
+}
