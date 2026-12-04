@@ -1048,3 +1048,29 @@ select.lg-control, select.md-field__control {
   .demo { grid-template-columns: 1fr; }
   .kv { grid-template-columns: 72px minmax(0, 1fr); }
 }
+
+.qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--lg-surface-container);
+}
+
+.pager-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}

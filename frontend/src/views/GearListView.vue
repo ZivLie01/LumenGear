@@ -32,9 +32,9 @@
       </div>
     </div>
 
-    <div v-if="visibleItems.length && viewMode === 'grid'" class="grid4">
+    <div v-if="pagedItems.length && viewMode === 'grid'" class="grid4">
       <EquipmentCard
-        v-for="item in visibleItems"
+        v-for="item in pagedItems"
         :key="item.id"
         :item="item"
         :tone="item.status === 'AVAILABLE' ? 'filled' : 'tonal'"
@@ -42,7 +42,7 @@
       />
     </div>
 
-    <section v-else-if="visibleItems.length && viewMode === 'list'" class="card">
+    <section v-else-if="pagedItems.length && viewMode === 'list'" class="card">
       <table class="tbl tbl-stack">
         <thead>
           <tr>
@@ -56,7 +56,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="item in visibleItems" :key="item.id">
+          <tr v-for="item in pagedItems" :key="item.id">
             <td data-label="编号" class="mono">{{ item.assetCode }}</td>
             <td data-label="器材名称">
               <div class="nm">{{ item.name }}</div>
@@ -77,11 +77,30 @@
     </section>
 
     <p v-else class="muted">没有符合条件的器材</p>
+
+    <nav v-if="totalPages > 1" class="pager" aria-label="器材目录分页">
+      <span class="mono xs muted pager-meta">第 {{ page }} / {{ totalPages }} 页 · 共 {{ visibleItems.length }} 件</span>
+      <div class="pager-btns">
+        <button class="btn tonal sm" type="button" :disabled="page <= 1" @click="goPage(page - 1)">上一页</button>
+        <button
+          v-for="n in totalPages"
+          :key="n"
+          class="btn sm"
+          :class="n === page ? 'filled' : 'tonal'"
+          type="button"
+          :aria-current="n === page ? 'page' : undefined"
+          @click="goPage(n)"
+        >
+          {{ n }}
+        </button>
+        <button class="btn tonal sm" type="button" :disabled="page >= totalPages" @click="goPage(page + 1)">下一页</button>
+      </div>
+    </nav>
   </MainLayout>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import http from '../api/http'
 import AppIcon from '../components/ui/AppIcon.vue'
 import EquipmentCard from '../components/ui/EquipmentCard.vue'
@@ -98,6 +117,8 @@ const keyword = ref('')
 const status = ref('ALL')
 const category = ref('ALL')
 const viewMode = ref('grid')
+const page = ref(1)
+const pageSize = 8
 
 const filters = [
   { value: 'ALL', label: '全部' },
@@ -110,6 +131,22 @@ const filters = [
 const visibleItems = computed(() => {
   if (category.value === 'ALL') return items.value
   return items.value.filter((item) => gearCategoryKind(item) === category.value)
+})
+
+const totalPages = computed(() => Math.max(1, Math.ceil(visibleItems.value.length / pageSize)))
+
+const pagedItems = computed(() => {
+  const start = (page.value - 1) * pageSize
+  return visibleItems.value.slice(start, start + pageSize)
+})
+
+function goPage(next) {
+  page.value = Math.min(totalPages.value, Math.max(1, next))
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+watch([status, category, keyword, () => items.value.length], () => {
+  page.value = 1
 })
 
 const summary = computed(() => {

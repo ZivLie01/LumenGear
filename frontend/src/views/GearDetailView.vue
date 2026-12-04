@@ -50,7 +50,11 @@
           <p class="mono" style="margin-top: 8px">{{ gear.assetCode }}</p>
           <template v-if="auth.role !== 'BORROWER'">
             <p class="mono xs muted">{{ gear.qrPayload }}</p>
-            <button class="btn text" type="button" @click="copy">复制二维码内容</button>
+            <div class="qr-actions">
+              <button class="btn tonal sm" type="button" :disabled="!qrUrl" @click="downloadQr">下载二维码</button>
+              <button class="btn filled sm" type="button" :disabled="!qrUrl" @click="printLabel">打印器材标签</button>
+              <button class="btn text sm" type="button" @click="copy">复制内容</button>
+            </div>
           </template>
           <p v-else class="muted">二维码贴在器材上，由器材管理员在领用和归还时扫描。</p>
         </section>
@@ -102,6 +106,149 @@ async function load() {
 async function copy() {
   await copyText(gear.value.qrPayload)
   showMessage('已复制二维码内容')
+}
+
+function downloadQr() {
+  if (!qrUrl.value || !gear.value) return
+  const link = document.createElement('a')
+  link.href = qrUrl.value
+  link.download = `${gear.value.assetCode || 'lumengear'}-qr.png`
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  showMessage('已开始下载二维码图片')
+}
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function printLabel() {
+  if (!qrUrl.value || !gear.value) return
+  const item = gear.value
+  const win = window.open('', '_blank', 'width=520,height=640')
+  if (!win) {
+    showMessage('浏览器拦截了打印窗口，请允许弹窗后重试')
+    return
+  }
+  const html = `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(item.assetCode)} · LumenGear 器材标签</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f5f3ef;
+      color: #161312;
+      display: flex;
+      justify-content: center;
+    }
+    .label {
+      width: 320px;
+      background: #fff;
+      border: 2px solid #161312;
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #161312;
+      padding-bottom: 8px;
+    }
+    .brand { font-weight: 800; font-size: 15px; letter-spacing: 0.04em; }
+    .tag {
+      background: #FED121;
+      color: #161312;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .qr-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 8px;
+      background: #fff;
+    }
+    .qr-wrap img { width: 188px; height: 188px; display: block; }
+    .name { font-size: 17px; font-weight: 700; margin: 0; text-align: center; }
+    .code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      background: #f1eee9;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+    .meta {
+      font-size: 12px;
+      color: #554f4b;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .payload {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10px;
+      color: #777;
+      text-align: center;
+      word-break: break-all;
+    }
+    .foot {
+      font-size: 11px;
+      color: #554f4b;
+      text-align: center;
+      border-top: 1px dashed #ccc;
+      padding-top: 8px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .label { border-color: #000; }
+    }
+  </style>
+</head>
+<body>
+  <div class="label">
+    <div class="head">
+      <span class="brand">LumenGear 拾光</span>
+      <span class="tag">// 器材标签</span>
+    </div>
+    <div class="qr-wrap">
+      <img id="qr-img" src="${qrUrl.value}" alt="器材二维码" />
+    </div>
+    <p class="name">${escapeHtml(item.name)}</p>
+    <div class="code">${escapeHtml(item.assetCode)}</div>
+    <div class="meta">
+      <span>品类：${escapeHtml(item.category)}</span>
+      <span>位置：${escapeHtml(item.location || '未填')}</span>
+    </div>
+    <div class="payload">${escapeHtml(item.qrPayload)}</div>
+    <div class="foot">领用与归还时请使用 LumenGear 扫码核验配件</div>
+  </div>
+  <script>
+    const img = document.getElementById('qr-img');
+    const go = () => { window.focus(); window.print(); };
+    if (img.complete) go(); else img.onload = go;
+  <\/script>
+</body>
+</html>`
+  win.document.open()
+  win.document.write(html)
+  win.document.close()
 }
 
 onMounted(load)

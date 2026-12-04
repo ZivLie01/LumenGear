@@ -13,7 +13,7 @@
 
   <groupId>com.lumengear</groupId>
   <artifactId>lumengear-backend</artifactId>
-  <version>0.4.1</version>
+  <version>0.5.0</version>
   <name>LumenGear</name>
   <description>拾光影像器材扫码借还系统</description>
 
@@ -93,6 +93,11 @@
     <dependency>
       <groupId>org.springframework.security</groupId>
       <artifactId>spring-security-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
